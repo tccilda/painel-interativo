@@ -25,7 +25,8 @@ def test_three_native_routes_are_text_only_and_forecast_precedes_tables(monkeypa
         ("Desempenho", "desempenho", ""),
         ("Sazonalidade", "sazonalidade", ""),
     ], {"position": "top"})]
-    assert app.title[0].value == "Monitor de Previsão"
+    assert not app.title
+    assert [header.value for header in app.header] == ["Explorador de Previsões"]
     widgets = list(app)
     assert widgets.index(app.metric[0]) < widgets.index(app.get("plotly_chart")[0]) < widgets.index(app.dataframe[0])
 

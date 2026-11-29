@@ -317,7 +317,6 @@ def render_evolution():
     selected = focus.iloc[0] if len(focus) == 1 else None
     render_headline(tables["globais"], selected if role != "Referência" else None)
     st.subheader("Evolução dos Modelos")
-    st.markdown("#### Comparação entre versões")
     order = list(versions.VERSIONS) if version == "Todas" else [version]
     if version == "Todas" and role == "Piloto" and scenario == "sem_cenario_bruto":
         order.insert(0, "piloto")

@@ -48,7 +48,6 @@ def main() -> None:
         ],
         position="top",
     )
-    st.title(APP_NAME, anchor=False)
     navigation.run()
 
 
