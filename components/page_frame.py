@@ -103,7 +103,7 @@ def page_header(title: str) -> tuple[DataBundle, SidebarSettings]:
 def available_choice(label, options, *, key, format_func=str, default=None):
     """Mostra o valor fixo ou mantém o seletor com sua chave quando há alternativas."""
     if len(options) == 1:
-        st.caption(f"{label} · {format_func(options[0])}")
+        st.caption(f"**{label}**  \n{format_func(options[0])}")
         return options[0]
     index = options.index(default) if default in options else 0
     return st.selectbox(label, options, key=key, index=index, format_func=format_func, placeholder="Selecione uma opção")

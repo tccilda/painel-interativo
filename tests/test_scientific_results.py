@@ -101,7 +101,7 @@ def test_science_views_follow_performance_controls_and_load_case_on_demand(monke
     ).run()
     app.selectbox(key="evolution_scenario").set_value(SCENARIOS[1]).run()
     assert not app.exception
-    assert [card.value for card in app.metric] == ["1.080,64 MWmed", "2.022,87 MWmed", "5.508,19 MWmed"]
+    assert [card.value.replace("**", "") for card in app.metric] == ["1.080,64 MWmed", "2.022,87 MWmed", "5.508,19 MWmed"]
     assert [card.delta for card in app.metric[1:]] == ["46,58% · redução do MAE", "80,38% · redução do MAE"]
     assert any("104.760 pares" in item.value for item in app.caption)
     chart = json.loads(app.get("plotly_chart")[0].proto.spec)
@@ -109,7 +109,7 @@ def test_science_views_follow_performance_controls_and_load_case_on_demand(monke
     sensitivity = next(box for box in app.expander if box.label == "Sensibilidade à hipótese de horário")
     assert sensitivity.dataframe[0].value["São Paulo"].iloc[0] == "1.080,6430"
     app.radio(key="evolution_horizon").set_value(48).run()
-    assert app.metric[0].value == "1.262,65 MWmed"
+    assert app.metric[0].value.replace("**", "") == "1.262,65 MWmed"
     assert [card.delta for card in app.metric[1:]] == ["37,65% · redução do MAE", "78,43% · redução do MAE"]
     assert len(next(box for box in app.expander if "Estudo de caso" in box.label).get("plotly_chart")) == 0
 

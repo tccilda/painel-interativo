@@ -7,8 +7,8 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from components.charts import NAVY, PLOTLY_CONFIG, TEAL, explorer_chart
-from components.metrics_cards import format_number
+from components.charts import AMBER, LAVENDER, PLOTLY_CONFIG, TEAL, explorer_chart, style_comparison
+from components.metrics_cards import format_number, metric_cards
 from components.page_frame import available_choice, model_label, scope_label
 from components.tables import data_table
 from services import model_versions as versions
@@ -34,33 +34,32 @@ def render_headline(frame, selected):
     if selected is None:
         st.caption("N/D para este recorte. Selecione um estimador com métricas disponíveis para comparar com as referências.")
         return
-    st.caption(f"{_describe(selected)} · {selected['alvo_id']}")
     table = reference_metrics(frame, selected)
-    for index, (column, (name, row)) in enumerate(zip(st.columns(len(table)), table.iterrows(), strict=True)):
+    cards = []
+    for index, (name, row) in enumerate(table.iterrows()):
         reduction = format_number(row["reducao_pct"], 2)
         if reduction == "-0,00":
             reduction = "0,00"
         available = reduction != "N/D"
         delta = f"{reduction}% · redução do MAE" if available else "N/D · redução do MAE"
-        column.metric(
-            model_label(name), _number(row["mae_mwmed"], "MWmed"),
-            delta=delta if index else None, delta_arrow="off",
-            delta_color="normal" if available and reduction != "0,00" else "off",
-            help=f"{format_number(row['n_pares'], 0)} pares", border=True,
+        cards.append(
+            dict(label=model_label(name), value=_number(row["mae_mwmed"], "MWmed"), delta=delta if index else None,
+                 delta_color="normal" if available and reduction != "0,00" else "off",
+                 help=f"{_describe(selected)} · {selected['alvo_id']} · MAE em MWmed",
+                 detail=f"{format_number(row['n_pares'], 0)} pares", tone=("teal", "amber", "lavender")[index]),
         )
-    pairs = " · ".join(f"{model_label(name)}: {format_number(count, 0)} pares"
-                       for name, count in table["n_pares"].items())
-    st.caption(pairs)
+    metric_cards(cards, group="performance_cards")
     values = table["mae_mwmed"].dropna()
     if values.empty:
         return
     labels = [model_label(name) for name in table.index]
     figure = go.Figure(go.Bar(
-        x=labels, y=table["mae_mwmed"], marker_color=[TEAL, NAVY, NAVY],
+        x=labels, y=table["mae_mwmed"], marker_color=[TEAL, AMBER, LAVENDER], width=.58,
+        text=[format_number(value, 2) if pd.notna(value) else "" for value in table["mae_mwmed"]],
+        textposition="outside", cliponaxis=False,
         hovertemplate="%{x}<br>MAE: %{y:,.2f} MWmed<extra></extra>",
     ))
-    figure.update_layout(height=275, margin={"t": 15, "b": 48}, separators=",.",
-                         yaxis={"title": "MAE (MWmed)", "range": [0, max(1.0, values.max() * 1.08)]})
+    style_comparison(figure, y_title="MAE (MWmed)", maximum=values.max(), height=280)
     st.plotly_chart(figure, width="stretch", config=PLOTLY_CONFIG)
 
 
@@ -129,7 +128,8 @@ def render_new_year(frame, *, default_scenario, default_horizon):
         } for name, result in metrics.items()])
         st.caption(f"{len(common)} de {horizon} alvos comuns para MAE · {common['observed_load'].ne(0).sum()} para MAPE. "
                    "As métricas agregadas vêm do recorte completo da retrospectiva.")
-        data_table(summary, alt="Métricas pareadas da emissão de Ano-Novo e agregados do recorte")
+        data_table(summary, alt="Métricas pareadas da emissão de Ano-Novo e agregados do recorte",
+                   highlight=("Método", model_label("ols_estabilizado")))
         if not common.empty:
             errors = common["predicted_load"].sub(common["observed_load"]).abs()
             worst = common.loc[errors.idxmax()]
@@ -155,7 +155,8 @@ def render_new_year(frame, *, default_scenario, default_horizon):
         ols = metrics["ols_estabilizado"]["mae"]
         if (seasonal is not None and ols is not None and seasonal < ols
                 and full.at["ols_estabilizado", "mae_mwmed"] < full.at["sazonal_semanal", "mae_mwmed"]):
-            st.write("A referência sazonal semanal teve MAE menor nesta emissão. O OLS teve MAE menor no recorte completo.")
+            st.markdown(":red[A referência sazonal semanal teve MAE menor nesta emissão.] "
+                        "O OLS teve MAE menor no recorte completo.")
         st.caption("Um resultado agregado favorável pode coexistir com erros maiores em emissões específicas. "
                    "A presença de eventos no episódio descreve seu contexto e, por si só, não permite inferir causalidade.")
 

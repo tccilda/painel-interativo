@@ -62,7 +62,7 @@ def with_label(widgets, label):
 
 def assert_fixed(page, label, value):
     assert all(widget.label != label for widget in page.selectbox)
-    assert any(item.value == f"{label} · {value}" for item in page.caption)
+    assert any(item.value == f"**{label}**  \n{value}" for item in page.caption)
 
 
 def select_estimator(app, model):

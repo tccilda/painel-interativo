@@ -10,6 +10,7 @@ def data_table(
     frame: pd.DataFrame, decimals: int = 2, height: int | str = "auto",
     integer_columns: tuple[str, ...] = (), *, labels: dict[str, str] | None = None,
     alt: str | None = None, column_decimals: dict[str, int] | None = None,
+    highlight: tuple[str, str] | None = None,
 ) -> None:
     numeric = list(frame.select_dtypes(include="number").columns)
     sorted_frame = frame
@@ -37,7 +38,20 @@ def data_table(
         places = 0 if column in integer_columns or pd.api.types.is_integer_dtype(frame[column]) else decimals
         places = (column_decimals or {}).get(column, places)
         display[column] = sorted_frame[column].map(lambda value: format_number(value, places))
-    st.dataframe(display, hide_index=True, width="stretch", height=height, column_config=labels, alt=alt)
+    columns = dict(labels or {})
+    for column in numeric:
+        columns[column] = st.column_config.TextColumn(label=columns.get(column, column), alignment="right")
+    styled = display
+    if len(display) <= 48:
+        def row_style(row: pd.Series) -> list[str]:
+            if highlight and row[highlight[0]] == highlight[1]:
+                style = "background-color: #EAF6F5; font-weight: 600"
+            else:
+                style = "background-color: #F5F7FA" if row.name % 2 else "background-color: #FFFFFF"
+            return [style] * len(row)
+
+        styled = display.reset_index(drop=True).style.apply(row_style, axis=1)
+    st.dataframe(styled, hide_index=True, width="stretch", height=height, row_height=32, column_config=columns, alt=alt)
 
 
 def csv_bytes(frame: pd.DataFrame) -> bytes:

@@ -10,11 +10,15 @@ from components.page_frame import DAY_LABELS, scope_label, timezone_label
 from services.pattern_service import daily_profile, weekly_profile
 
 
-NAVY = "#243B53"
-TEAL = "#007F82"
-MUTED = "#52657A"
-GRID = "#E7EDF3"
-RED = "#B6465F"
+NAVY = "#142338"
+PETROL = "#0B5363"
+BLUE = "#78A6D4"
+TEAL = "#159C9C"
+LAVENDER = "#A47AC3"
+AMBER = "#E5AF59"
+MUTED = "#64748B"
+GRID = "#E2E8F0"
+RED = "#C04444"
 DEFAULT_TIMEZONE = "America/Sao_Paulo"
 WEEKDAYS = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]
 PLOTLY_CONFIG = {
@@ -37,21 +41,23 @@ PLOTLY_CONFIG = {
 }
 
 
-def _base_chart(title: str, *, x_title: str = "Data/hora", y_title: str = "Carga (MW)", height: int = 360) -> go.Figure:
-    figure = go.Figure()
+def chart_frame(title: str, *, x_title: str = "Data/hora", y_title: str = "Carga (MW)", height: int = 320,
+                figure: go.Figure | None = None) -> go.Figure:
+    if figure is None:
+        figure = go.Figure()
     figure.update_layout(
-        title={"text": title, "font": {"size": 15, "color": NAVY}, "x": 0},
+        title={"text": title, "font": {"size": 16, "color": PETROL}, "x": 0.015},
         template="plotly_white",
-        font={"family": "Arial, sans-serif", "size": 13, "color": NAVY},
+        font={"family": "Segoe UI, Arial, sans-serif", "size": 13, "color": NAVY},
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        margin={"l": 12, "r": 16, "t": 40, "b": 64},
+        margin={"l": 18, "r": 32, "t": 44, "b": 66},
         height=height,
         hovermode="closest",
         hoverlabel={"bgcolor": "white", "font_color": NAVY},
         legend={
-            "orientation": "h", "yanchor": "bottom", "y": 0.0,
-            "xanchor": "left", "x": 0.0, "yref": "container", "xref": "container",
+            "orientation": "h", "yanchor": "bottom", "y": .024,
+            "xanchor": "center", "x": .5, "yref": "container", "xref": "container",
             "font": {"size": 12},
         },
         separators=",.",
@@ -63,7 +69,7 @@ def _base_chart(title: str, *, x_title: str = "Data/hora", y_title: str = "Carga
 
 
 def _empty_chart(title: str, timezone: str) -> go.Figure:
-    figure = _base_chart(title, x_title=f"Data/hora local · {timezone_label(timezone)}")
+    figure = chart_frame(title, x_title=f"Data/hora local · {timezone_label(timezone)}")
     figure.add_annotation(
         text="Não há dados no período selecionado.",
         x=0.5, y=0.5, xref="paper", yref="paper", showarrow=False,
@@ -72,6 +78,15 @@ def _empty_chart(title: str, timezone: str) -> go.Figure:
     figure.update_xaxes(visible=False)
     figure.update_yaxes(visible=False)
     return figure
+
+
+def style_comparison(figure: go.Figure, *, y_title: str, maximum: float,
+                     x_title: str = "", height: int = 290) -> None:
+    """Aplica a mesma apresentação de barras aos comparativos científicos."""
+    chart_frame("", x_title=x_title, y_title=y_title, height=height, figure=figure)
+    figure.update_layout(showlegend=False, margin={"t": 24, "b": 42 if x_title else 34})
+    figure.update_xaxes(showgrid=False)
+    figure.update_yaxes(range=[0, max(1.0, maximum * 1.16)], tickformat=",.2f" if x_title else ",.0f")
 
 
 def _local_times(timestamps: pd.Series, timezone: str) -> pd.Series:
@@ -142,7 +157,7 @@ def _add_line(
         name=name,
         mode="lines+markers" if any(isolated) else "lines",
         marker={"size": marker_sizes, "color": color},
-        line={"color": color, "width": 2.6, "dash": dash},
+        line={"color": color, "width": 2.4, "dash": dash},
         yaxis=yaxis,
         connectgaps=False,
         hovertemplate="%{customdata}<br>" + name + ": <b>%{y:" + value_format + "} " + unit + "</b><extra></extra>",
@@ -152,7 +167,7 @@ def _add_line(
 def history_chart(observations: pd.DataFrame, timezone: str = DEFAULT_TIMEZONE, unit: str = "MW") -> go.Figure:
     if observations.empty:
         return _empty_chart("Carga observada no período", timezone)
-    figure = _base_chart("Carga observada no período", x_title=f"Data/hora local · {timezone_label(timezone)}", y_title=f"Carga ({unit})")
+    figure = chart_frame("Carga observada no período", x_title=f"Data/hora local · {timezone_label(timezone)}", y_title=f"Carga ({unit})")
     _add_line(figure, observations, "observed_load", "Carga observada", NAVY, timezone, unit=unit)
     figure.update_xaxes(tickformat="%d/%m/%Y<br>%H:%M")
     figure.update_layout(showlegend=False, margin={"b": 48})
@@ -163,13 +178,13 @@ def daily_pattern_chart(observations: pd.DataFrame, timezone: str = DEFAULT_TIME
     if observations.empty:
         return _empty_chart("Perfil médio por hora do dia", timezone)
     summary = daily_profile(observations, timezone)
-    figure = _base_chart(
+    figure = chart_frame(
         "Perfil horário", x_title=f"Hora local · {timezone_label(timezone)}", y_title=f"Carga média ({unit})",
     )
     figure.add_trace(go.Scatter(
         x=summary.index, y=summary["mean"], customdata=summary["count"],
         mode="lines+markers", name="Média das observações do período",
-        line={"color": TEAL, "width": 2.6}, marker={"size": 6},
+        line={"color": TEAL, "width": 2.4}, marker={"size": 5},
         hovertemplate="Hora: %{x:02d}h<br>Carga média: <b>%{y:,.2f} " + unit + "</b><br>%{customdata} observações<extra></extra>",
         connectgaps=False,
     ))
@@ -187,12 +202,12 @@ def weekly_pattern_chart(observations: pd.DataFrame, timezone: str = DEFAULT_TIM
         return _empty_chart("Carga média por dia da semana", timezone)
     summary = weekly_profile(observations, timezone)
     labels = [WEEKDAYS[index] for index in summary.index]
-    figure = _base_chart(
+    figure = chart_frame(
         "Perfil semanal", x_title="Dia da semana", y_title=f"Carga média ({unit})",
     )
     figure.add_trace(go.Bar(
         x=labels, y=summary["mean"], customdata=summary["count"],
-        name="Média das observações do período", marker_color=TEAL,
+        name="Média das observações do período", marker_color=BLUE,
         hovertemplate="%{x}<br>Carga média: <b>%{y:,.2f} " + unit + "</b><br>%{customdata} observações<extra></extra>",
     ))
     figure.update_xaxes(categoryorder="array", categoryarray=WEEKDAYS)
@@ -225,21 +240,21 @@ def explorer_chart(
     """Mostra contexto, modelo, observados dos alvos e baseline semanal separados."""
     if frame.empty:
         return _empty_chart("Explorador de previsões", timezone)
-    figure = _base_chart(
-        "Histórico × Previsão", x_title=f"Data/hora local · {timezone_label(timezone)}", y_title=f"Carga ({unit})", height=460,
+    figure = chart_frame(
+        "Histórico × Previsão", x_title=f"Data/hora local · {timezone_label(timezone)}", y_title=f"Carga ({unit})", height=380,
     )
     phases = frame["phase"].astype(str).str.casefold()
     historical = frame.loc[phases.isin(["historico", "histórico", "history", "historical"])]
     target = frame.loc[phases.isin(["previsao", "previsão", "forecast", "prediction"])]
-    _add_line(figure, historical, "observed_load", "Histórico", NAVY, timezone, unit=unit)
+    _add_line(figure, historical, "observed_load", "Histórico", "#638FBC", timezone, unit=unit)
     _add_line(figure, target, "predicted_load", "Previsto", TEAL, timezone, dash="dash", unit=unit)
-    _add_line(figure, target, "observed_load", "Real", "#7751A8", timezone, unit=unit)
-    _add_line(figure, target, "seasonal_load", "Semana anterior", "#9C5700", timezone, dash="dot", unit=unit)
+    _add_line(figure, target, "observed_load", "Real", "#8253A8", timezone, unit=unit)
+    _add_line(figure, target, "seasonal_load", "Semana anterior", "#B56A11", timezone, dash="dot", unit=unit)
     if "persistence_load" in target:
-        _add_line(figure, target, "persistence_load", "Persistência", "#52657A", timezone, dash="dashdot", unit=unit)
+        _add_line(figure, target, "persistence_load", "Persistência", MUTED, timezone, dash="dashdot", unit=unit)
     _mark_issuance(figure, issued_at, timezone)
-    figure.update_xaxes(tickformat="%d/%m<br>%H:%M")
-    figure.update_layout(margin={"b": 70})
+    figure.update_xaxes(tickformat="%d/%m<br>%H:%M", nticks=9)
+    figure.update_layout(margin={"l": 28, "r": 38, "b": 77})
     return figure
 
 
@@ -254,7 +269,7 @@ def degradation_chart(by_lead: pd.DataFrame, unit: str = "MWmed", metric: str = 
         return _empty_chart("Erro por passo", DEFAULT_TIMEZONE)
     step_column = "forecast_step" if "forecast_step" in by_lead else "lead_hour"
     metric_unit = "%" if metric == "mape" else unit
-    figure = _base_chart("Erro por passo", x_title="Passo da previsão (h)", y_title=f"{metric.upper()} ({metric_unit})")
+    figure = chart_frame("Erro por passo", x_title="Passo da previsão (h)", y_title=f"{metric.upper()} ({metric_unit})")
     keys = [column for column in ("model_label", "model_name", "model_version", "horizon_hours") if column in by_lead]
     groups = list(by_lead.groupby(keys, sort=True, dropna=False, observed=True)) if keys else [("Modelo", by_lead)]
     base_labels = [str(rows.iloc[0].get("model_label", f"{rows.iloc[0].get('horizon_hours', '')} h")) for _, rows in groups]
@@ -298,7 +313,7 @@ def degradation_chart(by_lead: pd.DataFrame, unit: str = "MWmed", metric: str = 
 def temperature_scatter(frame: pd.DataFrame, unit: str = "MWmed", timezone: str = DEFAULT_TIMEZONE) -> go.Figure:
     if frame.empty:
         return _empty_chart("Carga e temperatura", DEFAULT_TIMEZONE)
-    figure = _base_chart("Carga × Temperatura", x_title="Temperatura (°C)", y_title=f"Carga observada ({unit})")
+    figure = chart_frame("Carga × Temperatura", x_title="Temperatura (°C)", y_title=f"Carga observada ({unit})")
     colors = [TEAL, NAVY, "#7751A8", "#9C5700"]
     groups = frame.groupby("station", sort=True, observed=True) if "station" in frame else [("Temperatura observada", frame)]
     for index, (station, rows) in enumerate(groups):
@@ -323,7 +338,7 @@ def load_temperature_chart(
         return _empty_chart("Carga e temperatura no tempo", timezone)
     label = {"hourly": "horária", "daily": "média diária", "weekly": "média semanal"}[frequency]
     x_label = "Data/hora local" if frequency == "hourly" else "Início do período"
-    figure = _base_chart(
+    figure = chart_frame(
         f"Carga × Temperatura · {label}", x_title=f"{x_label} · {timezone_label(timezone)}",
         y_title=f"Carga {'média' if frequency != 'hourly' else 'observada'} ({unit})",
     )
@@ -349,7 +364,7 @@ def load_temperature_chart(
 def calendar_profile_chart(profile: pd.DataFrame, unit: str = "MWmed") -> go.Figure:
     if profile.empty:
         return _empty_chart("Perfil por calendário", DEFAULT_TIMEZONE)
-    figure = _base_chart("Perfil por calendário", x_title="Hora local · Horário de São Paulo", y_title=f"Carga média ({unit})", height=400)
+    figure = chart_frame("Perfil por calendário", x_title="Hora local · Horário de São Paulo", y_title=f"Carga média ({unit})", height=400)
     colors = [NAVY, TEAL, "#7751A8", "#9C5700", RED, "#52657A"]
     for index, ((day_type, scope), rows) in enumerate(profile.groupby(["day_type", "holiday_scope"], sort=True)):
         hours = rows["count"].sum()
@@ -387,7 +402,7 @@ def monthly_chart(monthly: pd.DataFrame, unit: str = "MWmed") -> go.Figure:
     months = pd.period_range(rows["_month"].min(), rows["_month"].max(), freq="M")
     rows = rows.set_index("_month").reindex(months)
     rows["count"] = rows["count"].fillna(0)
-    figure = _base_chart("Evolução mensal", x_title="Mês / ano · Horário de São Paulo", y_title=f"Carga média ({unit})")
+    figure = chart_frame("Evolução mensal", x_title="Mês / ano · Horário de São Paulo", y_title=f"Carga média ({unit})")
     figure.add_trace(go.Scatter(
         x=months.to_timestamp(), y=rows["mean"], customdata=rows["count"], mode="lines+markers",
         name="Média mensal observada", line={"color": TEAL, "width": 2.6}, connectgaps=False,
@@ -399,7 +414,7 @@ def monthly_chart(monthly: pd.DataFrame, unit: str = "MWmed") -> go.Figure:
 
 
 def annual_chart(annual: pd.DataFrame, unit: str = "MWmed") -> go.Figure:
-    figure = _base_chart("Média anual no período selecionado", x_title="Ano", y_title=f"Carga média ({unit})")
+    figure = chart_frame("Média anual no período selecionado", x_title="Ano", y_title=f"Carga média ({unit})")
     figure.add_trace(go.Bar(
         x=annual["year"].astype(str).tolist(), y=annual["mean"], customdata=annual["count"],
         marker_color=TEAL,

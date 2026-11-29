@@ -8,7 +8,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from components.charts import PLOTLY_CONFIG, WEEKDAYS, explorer_chart
+from components.charts import AMBER, BLUE, LAVENDER, MUTED, PETROL, PLOTLY_CONFIG, WEEKDAYS, chart_frame, explorer_chart, style_comparison
 from components.metrics_cards import format_number, metric_cards
 from components.page_frame import CALENDAR_CONTEXT, DAY_LABELS, available_choice, model_label, scope_label
 from components.scientific_results import render_headline, render_new_year, render_time_sensitivity, render_version_examples
@@ -67,7 +67,10 @@ def _legacy(path, sha):
 def render_explorer(legacy_render):
     st.header("Explorador de Previsões")
     available = ["V5", "V1"] if versions.legacy_available() else ["V5"]
-    version = choice("Versão", available, "catalog_explorer_version")
+    with st.container(key="forecast_filters"):
+        controls = st.columns([.55, 1.2, 1.2, 1.2, 1.1, 1, 1.05, .95, 1])
+        with controls[0]:
+            version = choice("Versão", available, "catalog_explorer_version")
     try:
         if version == "V1":
             from components.sidebar import SidebarSettings
@@ -85,39 +88,37 @@ def render_explorer(legacy_render):
             settings = SidebarSettings("v1", 24, versions.REGION)
             legacy_render((bundle, settings), catalog)
             return
-        _render_v5(legacy_available="V1" in available)
+        _render_v5(controls, legacy_available="V1" in available)
     except (OSError, ValueError, KeyError, URLError) as error:
         st.warning(f"Fonte detalhada indisponível: {error}")
 
 
-def _render_v5(*, legacy_available):
+def _render_v5(controls, *, legacy_available):
     index = versions.detail_index()
     if not index:
         st.info("O índice das previsões detalhadas V5 está indisponível. As métricas e a série auditada continuam disponíveis nas outras abas.")
         return
     preview = index[0]["preview"]
-    columns = st.columns([1.3, 1.2, 0.8, 0.9])
-    with columns[0]:
+    with controls[2]:
         scenario = choice("Hipótese de horário", list(versions.SCENARIOS)[:2], "v5_explorer_scenario", versions.SCENARIOS)
-    with columns[1]:
+    with controls[3]:
         stage = choice("Conjunto", list(versions.STAGES), "v5_explorer_stage", versions.STAGES)
-    with columns[2]:
+    with controls[4]:
         horizon = st.radio("Horizonte", [24, 48], horizontal=True, format_func=lambda hours: f"{hours} h", key="v5_explorer_horizon")
-    with columns[3]:
+    with controls[5]:
         history_hours = st.selectbox("Histórico anterior", [72, 48, 120, 168], format_func=lambda v: f"{v} h", key="v5_explorer_history", placeholder="Selecione uma opção")
     entries = {e["month"]: e for e in index if (e["scenario"], e["stage"], e["horizon"]) == (scenario, stage, horizon)}
     if not entries:
         st.info("Nenhuma emissão no recorte selecionado.")
         return
     slice_key = f"{scenario}_{stage}_{horizon}"
-    cols = st.columns(4)
-    with cols[0]:
+    with controls[6]:
         month = month_choice("Mês da emissão (amostra V5)" if preview else "Mês da emissão", entries, f"v5_month_{slice_key}")
     entry = entries[month]
     path = versions.partition_path(entry)
     catalog = versions.issues_for_models(path, entry["sha256"])
     models = sorted(catalog["modelo"].unique(), key=lambda name: (not catalog.loc[catalog["modelo"].eq(name), "eh_selecionado"].eq(1).any(), name))
-    with cols[1]:
+    with controls[1]:
         model = available_choice("Estimador", models, format_func=model_label, key=f"v5_model_{slice_key}_{month}")
     model_key = f"{slice_key}_{month}_{model}"
     options = catalog.loc[catalog["modelo"].eq(model), "origem_t"]
@@ -126,10 +127,10 @@ def _render_v5(*, legacy_available):
     reference = entry.get("reference_origin")
     reference_dates = times.loc[options.eq(reference)].dt.date
     reference_day = reference_dates.iloc[0] if not reference_dates.empty else None
-    with cols[2]:
+    with controls[7]:
         day = available_choice("Data da emissão", dates, default=reference_day,
                                format_func=lambda value: value.strftime("%d/%m/%Y"), key=f"v5_date_{model_key}")
-    with cols[3]:
+    with controls[8]:
         day_times = times.loc[times.dt.date.eq(day)]
         labels = day_times.dt.strftime("%H:%M")
         labels = labels.where(~labels.duplicated(keep=False), day_times.dt.strftime("%H:%M:%S %z"))
@@ -190,9 +191,9 @@ def _render_forecast(data, observed, t0, horizon, scenario, stage, history_hours
          "help": f"{future.observed_load.count()} de {horizon} horas com carga observada."},
     ])
     model = data["modelo"].iloc[0]
-    _reference_comparison(future, model, t0, horizon, stage, scenario)
     figure = explorer_chart(frame, t0)
     st.plotly_chart(figure, width="stretch", config=PLOTLY_CONFIG)
+    _reference_comparison(future, model, t0, horizon, stage, scenario)
     with st.expander("Valores horários e calendário"):
         counts = pd.Series([DAY_LABELS[x[0]] for x in labels]).value_counts(sort=False)
         st.write(" · ".join(f"{kind}: {count} h" for kind, count in counts.items()))
@@ -225,17 +226,19 @@ def _reference_comparison(future, model, t0, horizon, stage, scenario):
     local_time = t0.tz_convert(versions.TZ).strftime("%d/%m/%Y às %H:%M")
     st.markdown("#### Comparação com as referências")
     st.caption(f"V5 · {versions.REGION} · {versions.STAGES[stage]} · {horizon} h · {versions.SCENARIOS[scenario]}")
-    issue_column, global_column = st.columns(2)
+    with st.container(key="reference_tables"):
+        issue_column, global_column = st.columns(2)
     issue_column.markdown("**Emissão selecionada**")
-    issue_column.caption(
-        f"{local_time} (horário de São Paulo) · {len(common)} de {horizon} alvos em comum para o MAE · "
-        f"{common['observed_load'].ne(0).sum()} para o MAPE."
-    )
     rows = []
     for name, result in metrics.items():
         rows.append({"Estimador": model_label(name), "MAE (MWmed)": result["mae"], "MAPE (%)": result["mape"]})
     with issue_column:
-        data_table(pd.DataFrame(rows), alt="MAE e MAPE da emissão selecionada")
+        data_table(pd.DataFrame(rows), alt="MAE e MAPE da emissão selecionada",
+                   highlight=("Estimador", model_label(model)))
+        st.caption(
+            f"{local_time} (horário de São Paulo) · {len(common)} de {horizon} alvos em comum para o MAE · "
+            f"{common['observed_load'].ne(0).sum()} para o MAPE."
+        )
 
     global_column.markdown("**Recorte completo · OLS estabilizado**")
     try:
@@ -256,6 +259,7 @@ def _reference_comparison(future, model, t0, horizon, stage, scenario):
                     Estimador=[model_label(name) for name in selected.index],
                 )[["Estimador", *columns.values()]],
                 integer_columns=("Pares", "Pares MAPE"), alt="Métricas do recorte completo da V5",
+                highlight=("Estimador", model_label("ols_estabilizado")),
             )
 
 
@@ -265,13 +269,13 @@ def _filter(frame, horizon, stage, scenario):
 
 def render_evolution():
     st.header("Avaliação de Desempenho e Erros")
-    st.subheader("Evolução dos Modelos")
     try:
         tables = versions.metric_tables(str(versions.root()))
     except (OSError, ValueError, KeyError) as error:
         st.warning(f"Métricas indisponíveis: {error}")
         return
-    cols = st.columns([1.1, 0.8, 1.3, 1.3, 1])
+    with st.container(key="evolution_filters"):
+        cols = st.columns([1.15, 1, 1.3, 1.3, .8, 1.2, 1.15])
     with cols[0]:
         version = choice("Versão da avaliação", ["Todas", *versions.VERSIONS, "piloto"], "evolution_version",
                          {"Todas": "Todas", **{v: v.upper() for v in versions.VERSIONS}, "piloto": "Piloto histórico"})
@@ -287,13 +291,12 @@ def render_evolution():
         stage = choice("Etapa", list(versions.STAGES), "evolution_stage", versions.STAGES)
     with cols[4]:
         block = choice("Bloco", ["1–24 h"] if horizon == 24 else ["1–48 h", "1–24 h", "25–48 h"], "evolution_block")
-    left, right = st.columns(2)
-    with left:
+    with cols[5]:
         if version == "piloto":
             role = choice("Grupo de estimadores", ["Piloto", "Referência"], "evolution_pilot_role")
         else:
             role = choice("Grupo de estimadores", ["Selecionado", "Alternativa", "Piloto", "Referência"], "evolution_role")
-    with right:
+    with cols[6]:
         metric = choice("Indicador dos gráficos", list(versions.METRICS), "evolution_metric", versions.METRICS)
     if version == "piloto" and stage == "retrospectiva_2026":
         st.info("Retrospectiva 2026 está fora do desenho do Piloto histórico.")
@@ -313,6 +316,7 @@ def render_evolution():
     focus = population.loc[population["versao"].eq("v5" if version == "Todas" else version)]
     selected = focus.iloc[0] if len(focus) == 1 else None
     render_headline(tables["globais"], selected if role != "Referência" else None)
+    st.subheader("Evolução dos Modelos")
     st.markdown("#### Comparação entre versões")
     order = list(versions.VERSIONS) if version == "Todas" else [version]
     if version == "Todas" and role == "Piloto" and scenario == "sem_cenario_bruto":
@@ -321,6 +325,8 @@ def render_evolution():
     display["versao"] = display["versao"].map(version_label)
     display["modelo"] = display["modelo"].map(model_label, na_action="ignore")
     values = display[metric].dropna()
+    with st.container(key="version_comparison"):
+        comparison_chart, comparison_table = st.columns([.95, 1.45])
     if not values.empty:
         fig = px.bar(
             display, x="versao", y=metric,
@@ -328,20 +334,22 @@ def render_evolution():
             labels={"versao": "Versão", "modelo": "Estimador", "n_pares": "Pares",
                     metric: versions.METRICS[metric]},
         )
-        fig.update_yaxes(range=[0, max(1.0, values.max() * 1.08)], tickformat=",.2f")
-        fig.update_layout(height=300, margin={"t": 15}, separators=",.")
+        style_comparison(fig, y_title=versions.METRICS[metric], maximum=values.max(), x_title="Versão")
+        fig.update_traces(marker_color=[PETROL if name == "V5" else BLUE for name in display["versao"]])
         fig.update_xaxes(categoryorder="array", categoryarray=[version_label(v) for v in order])
-        st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
+        comparison_chart.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
     elif display["modelo"].isna().all() and not (version == "piloto" and stage == "retrospectiva_2026"):
         if role == "Alternativa":
-            st.info(f"Não há estimadores alternativos disponíveis neste recorte de {horizon} h.")
+            comparison_chart.info(f"Não há estimadores alternativos disponíveis neste recorte de {horizon} h.")
         else:
-            st.info("Não há estimadores deste grupo no recorte selecionado.")
-    data_table(display[["versao", "modelo", "n_pares", "n_mape_validos", *versions.METRICS]].rename(columns={
-        "versao": "Versão", "modelo": "Estimador", "n_pares": "Pares", "n_mape_validos": "Pares MAPE", **versions.METRICS
-    }), decimals=4, integer_columns=("Pares", "Pares MAPE"))
-    st.download_button("Exportar métricas do recorte", csv_bytes(population.loc[population["versao"].isin(order)]),
-                       file_name="metricas_do_recorte.csv", mime="text/csv")
+            comparison_chart.info("Não há estimadores deste grupo no recorte selecionado.")
+    with comparison_table:
+        data_table(display[["versao", "modelo", "n_pares", "n_mape_validos", *versions.METRICS]].rename(columns={
+            "versao": "Versão", "modelo": "Estimador", "n_pares": "Pares", "n_mape_validos": "Pares MAPE", **versions.METRICS
+        }), decimals=4, integer_columns=("Pares", "Pares MAPE"), highlight=("Versão", "V5"),
+            alt="Métricas por versão")
+        st.download_button("Exportar métricas do recorte", csv_bytes(population.loc[population["versao"].isin(order)]),
+                           file_name="metricas_do_recorte.csv", mime="text/csv")
     steps = tables["por_passo"]
     _step_chart(steps.loc[steps["versao"].isin(order)], horizon, stage, scenario, block, role, model, metric)
     if version in ("Todas", "v4", "v5"):
@@ -458,15 +466,20 @@ def _step_chart(frame, horizon, stage, scenario, block, role, model, metric):
     if steps.empty or not steps[metric].notna().any():
         st.caption("N/D neste recorte.")
         return
-    fig = go.Figure()
+    fig = chart_frame("", x_title="Passo (h)", y_title=versions.METRICS[metric], height=340)
+    colors = {"v1": MUTED, "v2": BLUE, "v3": LAVENDER, "v4": AMBER, "v5": PETROL}
+    dashes = {"v2": "dash", "v3": "dot", "v4": "dashdot"}
     for (v, name), run in steps.groupby(["versao", "modelo"], sort=True):
         grid = run.set_index("passo_h").reindex(range(lo, hi + 1))
         fig.add_trace(go.Scatter(x=grid.index, y=grid[metric], name=f"{version_label(v)} · {model_label(name)}", mode="lines+markers",
+                                 line={"color": colors.get(v, MUTED), "dash": dashes.get(v, "solid"), "width": 2.2},
+                                 marker={"size": 4},
                                  connectgaps=False, customdata=grid["n_pares"],
                                  hovertemplate="%{x} h · %{y:.4f}<br>Pares: %{customdata}<extra>%{fullData.name}</extra>"))
-    fig.update_layout(xaxis_title="Passo (h)", yaxis_title=versions.METRICS[metric], height=340, margin={"t": 15}, separators=",.")
+    fig.update_layout(margin={"t": 18})
+    fig.update_yaxes(tickformat=",.3~f")
     if lo == 1 and hi == 48:
-        fig.add_vline(x=24.5, line_dash="dot", line_color="#52657A")
+        fig.add_vline(x=24.5, line_dash="dot", line_color=MUTED)
     st.plotly_chart(fig, width="stretch", config=PLOTLY_CONFIG)
 
 
@@ -613,9 +626,13 @@ def render_seasonality(render_profiles):
     from services.data_loader import DataBundle
 
     st.header("Sazonalidade, Clima e Calendário")
-    scenario = choice("Hipótese de horário", list(versions.SCENARIOS)[:2], "v5_patterns_scenario", versions.SCENARIOS)
-    station = choice("Estação", ["Média disponível", "A621", "A601"], "v5_patterns_station",
-                     {"Média disponível": "Média disponível", "A621": "A621 · Vila Militar", "A601": "A601 · Seropédica"})
+    with st.container(key="season_filters"):
+        controls = st.columns([1, 1, 1.4, 1.2], vertical_alignment="bottom")
+    with controls[0]:
+        scenario = choice("Hipótese de horário", list(versions.SCENARIOS)[:2], "v5_patterns_scenario", versions.SCENARIOS)
+    with controls[1]:
+        station = choice("Estação", ["Média disponível", "A621", "A601"], "v5_patterns_station",
+                         {"Média disponível": "Média disponível", "A621": "A621 · Vila Militar", "A601": "A601 · Seropédica"})
     try:
         value = versions.load_scenario(str(versions.root()), scenario)
     except (OSError, ValueError, KeyError) as error:
@@ -627,7 +644,7 @@ def render_seasonality(render_profiles):
     with st.expander("Temperatura observada e série dos modelos V5"):
         st.write(f"Em Carga × Temperatura, as medições correspondem ao horário da carga. {TEMPERATURE_CONTEXT}")
         st.write(TARGET_CONTEXT)
-    render_profiles((bundle, settings))
+    render_profiles((bundle, settings), controls=controls[2:])
     with st.expander("Inventário versionado e pendências"):
         st.write(CALENDAR_CONTEXT)
         st.write("Conhecido desde e Conhecido até usam o horário de São Paulo.")
