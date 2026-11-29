@@ -307,9 +307,12 @@ def test_direct_retrospective_then_switches_stage_scenario_and_horizon(monkeypat
         page.radio(key="v5_explorer_horizon").set_value(horizon).run()
         assert not page.exception and not page.warning
         assert hourly_values(page)["Passo"].tolist() == [str(step) for step in range(1, horizon + 1)]
+        context = f"V5 · {versions.STAGES[stage]} · {horizon} h · {versions.SCENARIOS[scenario]}"
+        details = with_label(page.expander, "Detalhes metodológicos")
+        assert any(item.value == context for item in details.markdown)
+        assert not any(item.value.startswith(f"V5 · {versions.REGION} ·") for item in page.caption)
         if stage == "retrospectiva_2026":
             assert_fixed(page, "Hora da emissão (horário de São Paulo)", "00:00")
-            assert any(f"Retrospectiva 2026 · {horizon} h · {versions.SCENARIOS[scenario]}" in x.value for x in page.caption)
 
 
 def test_v5_explorer_updates_month_date_and_model_in_the_same_session(monkeypatch, tmp_path):

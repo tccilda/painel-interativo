@@ -143,6 +143,7 @@ def _render_v5(controls, *, legacy_available):
 
     with st.expander("Detalhes metodológicos"):
         st.write(TARGET_CONTEXT)
+        st.write(f"V5 · {versions.STAGES[stage]} · {horizon} h · {versions.SCENARIOS[scenario]}")
         if preview:
             st.write(preview_coverage(entries.values()))
             st.write(
@@ -225,7 +226,6 @@ def _reference_comparison(future, model, t0, horizon, stage, scenario):
     common, metrics = common_issue_metrics(future, methods)
     local_time = t0.tz_convert(versions.TZ).strftime("%d/%m/%Y às %H:%M")
     st.markdown("#### Comparação com as referências")
-    st.caption(f"V5 · {versions.REGION} · {versions.STAGES[stage]} · {horizon} h · {versions.SCENARIOS[scenario]}")
     with st.container(key="reference_tables"):
         issue_column, global_column = st.columns(2)
     issue_column.markdown("**Emissão selecionada**")
