@@ -36,6 +36,12 @@ MODEL_LABELS = {
     "piloto_so_carga": "Piloto só com carga", "ridge_1": "Ridge 1",
     "ridge_10": "Ridge 10", "ridge_100": "Ridge 100",
     "sazonal_semanal": "Sazonal semanal", "persistencia": "Persistência",
+    "xgboost_d6_lr003_n300": "XGBoost selecionado · prof. 6 · taxa 0,03 · 300 árvores",
+    "xgboost_d4_lr003_n300": "XGBoost · prof. 4 · taxa 0,03 · 300 árvores",
+    "xgboost_d4_lr005_n200": "XGBoost · prof. 4 · taxa 0,05 · 200 árvores",
+    "xgboost_d4_lr005_n400": "XGBoost · prof. 4 · taxa 0,05 · 400 árvores",
+    "xgboost_d6_lr005_n200": "XGBoost · prof. 6 · taxa 0,05 · 200 árvores",
+    "xgboost_d6_lr005_n400": "XGBoost · prof. 6 · taxa 0,05 · 400 árvores",
 }
 
 

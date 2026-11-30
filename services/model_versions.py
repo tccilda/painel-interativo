@@ -23,6 +23,9 @@ REGION = "ONS Sudeste/Centro-Oeste"
 TZ = "America/Sao_Paulo"
 V5 = "entrega_painel_v5"
 OLD = "metricas_versoes_anteriores"
+XGBOOST = "exp_xgboost_v5"
+XGBOOST_WINNER = "xgboost_d6_lr003_n300"
+XGBOOST_MANIFEST_SHA = "e511cbddb1d5cda8ea3d269dd0791d025df66b36ee87188b8b5019f22ab9ccff"
 VERSIONS = ("v1", "v2", "v3", "v4", "v5")
 SCENARIOS = {
     "hipotese_UTC": "Hipótese UTC",
@@ -37,6 +40,10 @@ STAGES = {
 LEGACY_SHA = "b10830eaae445d958d42f05f00551b66a500126af7cbfdfd7d981f34f7e7f9d7"
 METRICS = {"mae_mwmed": "MAE (MWmed)", "rmse_mwmed": "RMSE (MWmed)", "mape_pct": "MAPE (%)"}
 BASE_KEY = ["alvo_id", "unidade", "versao", "cenario", "etapa", "horizonte_h", "modelo"]
+METRIC_DIMENSIONS = {
+    "globais": ["bloco_horas"], "por_passo": ["passo_h"],
+    "por_hora": ["bloco_horas", "hora_alvo_local"], "por_mes": ["bloco_horas", "mes_alvo_local"],
+}
 
 
 def root():
@@ -82,35 +89,36 @@ def check_identity(frame, versions):
         raise ValueError("Alvo, unidade, versão, cenário ou escopo incompatível.")
 
 
+def _check_metric_rows(frame, name):
+    if frame.duplicated(BASE_KEY + METRIC_DIMENSIONS[name]).any():
+        raise ValueError(f"Chave de métrica duplicada: {name}.")
+    if not (frame["horizonte_h"].isin([24, 48]).all()
+            and frame["etapa"].isin(STAGES).all()
+            and frame["eh_selecionado"].isin([0, 1]).all()):
+        raise ValueError(f"Dimensões inválidas: {name}.")
+    if name == "por_passo":
+        valid = frame["passo_h"].between(1, frame["horizonte_h"]) & frame["passo_h"].mod(1).eq(0)
+    else:
+        valid = frame["bloco_horas"].eq("1–24 h") | (
+            frame["horizonte_h"].eq(48) & frame["bloco_horas"].isin(["25–48 h", "1–48 h"])
+        )
+    if not valid.all():
+        raise ValueError(f"Passos ou blocos inválidos: {name}.")
+
+
 @st.cache_data(show_spinner=False)
 def metric_tables(directory):
     directory = Path(directory)
     old_dir, new_dir = directory / OLD, directory / V5
     old_manifest, new_manifest = _manifest(old_dir, "histórico"), _manifest(new_dir, "v5")
     result = {}
-    for name, dimensions in (
-        ("globais", ["bloco_horas"]), ("por_passo", ["passo_h"]),
-        ("por_hora", ["bloco_horas", "hora_alvo_local"]), ("por_mes", ["bloco_horas", "mes_alvo_local"])
-    ):
+    for name in METRIC_DIMENSIONS:
         old = _checked_csv(old_dir, f"metricas_{name}.csv", old_manifest)
         new = _checked_csv(new_dir, f"metricas_{name}_v5.csv", new_manifest)
         check_identity(old, (*VERSIONS[:4], "piloto"))
         check_identity(new, ("v5",))
         frame = pd.concat([old, new], ignore_index=True)
-        if frame.duplicated(BASE_KEY + dimensions).any():
-            raise ValueError(f"Chave de métrica duplicada: {name}.")
-        if not (frame["horizonte_h"].isin([24, 48]).all()
-                and frame["etapa"].isin(STAGES).all()
-                and frame["eh_selecionado"].isin([0, 1]).all()):
-            raise ValueError(f"Dimensões inválidas: {name}.")
-        if name == "por_passo":
-            valid = frame["passo_h"].between(1, frame["horizonte_h"]) & frame["passo_h"].mod(1).eq(0)
-        else:
-            valid = frame["bloco_horas"].eq("1–24 h") | (
-                frame["horizonte_h"].eq(48) & frame["bloco_horas"].isin(["25–48 h", "1–48 h"])
-            )
-        if not valid.all():
-            raise ValueError(f"Passos ou blocos inválidos: {name}.")
+        _check_metric_rows(frame, name)
         frame["papel"] = np.select(
             [frame["modelo"].isin(["persistencia", "sazonal_semanal"]),
              frame["modelo"].eq("piloto_so_carga") | frame["versao"].eq("piloto"),
@@ -129,6 +137,61 @@ def metric_tables(directory):
     result["pares"] = paired
     result["disponibilidade"] = _checked_csv(old_dir, "disponibilidade_metricas.csv", old_manifest)
     return result
+
+
+@st.cache_data(show_spinner=False)
+def xgboost_tables(directory):
+    """Carrega a entrega compacta do experimento em um catálogo próprio."""
+    base = Path(directory) / XGBOOST
+    content = (base / "MANIFESTO_xgboost.json").read_bytes()
+    if hashlib.sha256(content).hexdigest() != XGBOOST_MANIFEST_SHA:
+        raise ValueError("SHA-256 divergente: MANIFESTO_xgboost.json.")
+    manifest = json.loads(content)
+    if (manifest["versao"], manifest["versao_esquema"], manifest["alvo_id"], manifest["unidade"],
+        manifest["escopo_avaliacao"]) != (XGBOOST, "1.0.0", TARGET, "MWmed", "retrospectiva_nao_cego"):
+        raise ValueError("Identidade incompatível no manifesto XGBoost.")
+    metadata = manifest["arquivos"]
+    scenarios = ("hipotese_UTC", "hipotese_Sao_Paulo")
+    metrics = {}
+    for name in METRIC_DIMENSIONS:
+        frame = _checked_csv(base, f"metricas_{name}_xgboost.csv", metadata)
+        check_identity(frame, (XGBOOST,))
+        _check_metric_rows(frame, name)
+        selected = frame["modelo"].eq(XGBOOST_WINNER)
+        if not (frame["cenario"].isin(scenarios).all() and frame["modelo"].isin(manifest["grade"]).all()
+                and frame["eh_selecionado"].eq(selected.astype(int)).all()
+                and (selected | frame["etapa"].eq("validacao_1s2025")).all()
+                and frame["n_mape_validos"].between(0, frame["n_pares"]).all()):
+            raise ValueError(f"Seleção ou denominadores inválidos no experimento XGBoost: {name}.")
+        metrics[name] = frame
+
+    global_metrics = metrics["globais"]
+    paired = _checked_csv(base, "comparacao_xgboost_regressoes_pares_comuns.csv", metadata)
+    check_identity(paired, (XGBOOST,))
+    scope = BASE_KEY + ["bloco_horas"]
+    common = paired["n_pares_comuns"]
+    if (paired.duplicated(scope + ["versao_ref", "modelo_ref", "tipo_comparacao"]).any()
+            or not paired["versao_ref"].eq("v5").all()
+            or not paired["modelo"].eq(XGBOOST_WINNER).all()
+            or not paired["tipo_comparacao"].eq("xgboost_vs_comparador_v5").all()
+            or not paired.set_index(scope).index.isin(global_metrics.set_index(scope).index).all()
+            or not common.gt(0).all()
+            or not paired["n_mape_validos_comuns"].between(0, common).all()
+            or any(not paired[f"n_pares_{v}"].eq(common + paired[f"n_excluidos_{v}"]).all() for v in ("v4", "v5"))):
+        raise ValueError("Identidade ou denominadores inválidos nos pares comuns do XGBoost.")
+    for metric, delta in zip(METRICS, ("delta_mae_mwmed", "delta_rmse_mwmed", "delta_mape_pp"), strict=True):
+        if not np.allclose(paired[delta], paired[f"{metric}_v5"] - paired[f"{metric}_v4"], rtol=0, atol=1e-9):
+            raise ValueError("Delta inválido nos pares comuns do XGBoost.")
+
+    availability = _checked_csv(base, "disponibilidade_metricas.csv", metadata)
+    # As linhas V5 documentam ausências dos comparadores, não resultados experimentais.
+    if not (availability["versao"].isin((XGBOOST, "v5")).all()
+            and availability["cenario"].isin(scenarios).all()
+            and availability["etapa"].isin(STAGES).all()
+            and availability["horizonte_h"].isin([24, 48]).all()
+            and availability["status"].eq("fora_do_desenho").all()):
+        raise ValueError("Catálogo de disponibilidade XGBoost incompatível.")
+    return global_metrics, paired, availability
 
 
 @dataclass(frozen=True)

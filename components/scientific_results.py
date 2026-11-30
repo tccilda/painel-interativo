@@ -10,7 +10,7 @@ import streamlit as st
 from components.charts import NAVY, PLOTLY_CONFIG, TEAL, explorer_chart
 from components.metrics_cards import format_number
 from components.page_frame import available_choice, model_label, scope_label
-from components.tables import data_table
+from components.tables import csv_bytes, data_table
 from services import model_versions as versions
 from services.scientific_results import (
     ISSUE_COLUMNS, NEW_YEAR_STAGE, SCENARIOS, common_issue_metrics, issue_frame,
@@ -87,8 +87,74 @@ def render_time_sensitivity(frame, selected):
         )
 
 
+def render_xgboost(horizon, stage, scenario, block):
+    with st.expander("Experimento complementar · XGBoost"):
+        st.caption(f"{versions.REGION} · {versions.SCENARIOS[scenario]} · {versions.STAGES[stage]} · {horizon} h · {block}.")
+        if scenario not in SCENARIOS:
+            st.info("N/D. O experimento usa as hipóteses UTC e São Paulo.")
+            return
+        st.write(
+            "O XGBoost teve MAE e MAPE maiores que o OLS estabilizado nos 24 recortes em pares comuns. "
+            "O OLS continua sendo o estimador selecionado da V5."
+        )
+        try:
+            global_metrics, comparisons, availability = versions.xgboost_tables(str(versions.root()))
+        except (OSError, KeyError, ValueError) as error:
+            st.warning(f"Métricas experimentais indisponíveis: {error}")
+            return
+        candidates = list(dict.fromkeys([versions.XGBOOST_WINNER, *sorted(global_metrics["modelo"].unique())]))
+        model = available_choice("Configuração experimental", candidates, key="xgboost_model", format_func=model_label,
+                                 default=versions.XGBOOST_WINNER)
+        if model == versions.XGBOOST_WINNER:
+            st.badge("Selecionado na validação do experimento", color="violet")
+        scope = {"horizonte_h": horizon, "etapa": stage, "cenario": scenario, "modelo": model}
+        rows = scope_rows(global_metrics, **scope, bloco_horas=block)
+        labels = {
+            "n_origens": "Emissões", "n_pares": "Pares", "n_alvos_unicos": "Alvos distintos",
+            "n_mape_validos": "Pares MAPE", **versions.METRICS, "erro_medio_mwmed": "Erro médio (MWmed)",
+        }
+        data_table(rows[list(labels)].reset_index(drop=True).reindex([0]), labels=labels,
+                   integer_columns=("n_origens", "n_pares", "n_alvos_unicos", "n_mape_validos"),
+                   alt="Métricas globais da configuração experimental")
+        st.caption(
+            "Erro médio (`erro_medio_mwmed`) = previsto − observado. Valor positivo indica superestimação. "
+            "Valor negativo indica subestimação."
+        )
+        if rows.empty:
+            unavailable = scope_rows(availability, **scope, versao=versions.XGBOOST,
+                                     tabela="metricas_globais_xgboost.csv")
+            reason = unavailable["motivo"].iloc[0] if not unavailable.empty else "Sem métricas globais para este recorte."
+            st.caption(f"N/D. {reason}")
+        else:
+            st.download_button("Exportar métricas do XGBoost", csv_bytes(rows),
+                               file_name="metricas_globais_xgboost.csv", mime="text/csv")
+
+        paired = scope_rows(comparisons, **scope, bloco_horas=block)
+        st.markdown("**XGBoost × comparadores da V5 · pares comuns**")
+        if paired.empty:
+            st.caption("N/D. A comparação em pares comuns só foi publicada para a configuração selecionada.")
+            return
+        labels = {
+            "modelo_ref": "Comparador V5", "n_pares_comuns": "Pares comuns", "n_mape_validos_comuns": "Pares MAPE",
+            "mae_mwmed_v4": "MAE do comparador (MWmed)", "mae_mwmed_v5": "MAE do XGBoost (MWmed)",
+            "delta_mae_mwmed": "Δ MAE (MWmed)",
+            "rmse_mwmed_v4": "RMSE do comparador (MWmed)", "rmse_mwmed_v5": "RMSE do XGBoost (MWmed)",
+            "delta_rmse_mwmed": "Δ RMSE (MWmed)",
+            "mape_pct_v4": "MAPE do comparador (%)", "mape_pct_v5": "MAPE do XGBoost (%)", "delta_mape_pp": "Δ MAPE (p.p.)",
+        }
+        st.caption("Δ = XGBoost − comparador da V5. Um valor positivo indica erro maior do XGBoost.")
+        data_table(paired[list(labels)].assign(modelo_ref=paired["modelo_ref"].map(model_label)),
+                   decimals=4, labels=labels, alt="Comparação do XGBoost com a V5 nas mesmas horas previstas")
+        st.download_button("Exportar pares comuns do XGBoost", csv_bytes(paired),
+                           file_name="comparacao_xgboost_regressoes_pares_comuns.csv", mime="text/csv")
+
+
 def render_new_year(frame, *, default_scenario, default_horizon):
     with st.expander("Estudo de caso · Ano-Novo de 2026"):
+        st.caption(
+            "Na emissão de 1º de janeiro, a Sazonal semanal teve erro menor que o OLS estabilizado. "
+            "As curvas de carga do Natal e do Ano-Novo foram semelhantes."
+        )
         if not st.toggle("Carregar emissão de Ano-Novo", key="science_load_new_year"):
             return
         left, right = st.columns(2)
@@ -156,27 +222,42 @@ def render_new_year(frame, *, default_scenario, default_horizon):
         if (seasonal is not None and ols is not None and seasonal < ols
                 and full.at["ols_estabilizado", "mae_mwmed"] < full.at["sazonal_semanal", "mae_mwmed"]):
             st.write("A referência sazonal semanal teve MAE menor nesta emissão. O OLS teve MAE menor no recorte completo.")
-        st.caption("Um resultado agregado favorável pode coexistir com erros maiores em emissões específicas. "
-                   "A presença de eventos no episódio descreve seu contexto e, por si só, não permite inferir causalidade.")
+        st.write(
+            "Nos passos 1 a 23, a Sazonal semanal (alvo menos 168 h) reproduziu as mesmas horas do Natal "
+            "de 2025 (25/12). Nas 24 horas civis, as curvas observadas de Natal e Ano-Novo tiveram correlação "
+            "de 0,994 e diferença absoluta média de 455 a 493 MWmed entre as hipóteses de horário. "
+            "Do passo 24 em diante, a referência passa a usar datas posteriores ao Natal."
+        )
+        st.write(
+            "Nas 16 datas de feriado administrativo federal avaliadas em 2025 e 2026, o OLS estabilizado "
+            "teve MAE de 2.517 a 2.541 MWmed em 24 h, ante 4.329 a 4.534 MWmed da Sazonal semanal. "
+            "O OLS teve menor MAE em 11 das 16 datas. As cinco exceções foram os dois dias de Ano-Novo "
+            "e três feriados de domingo em 2025."
+        )
+        st.write(
+            "O OLS usa um indicador binário de feriado (`eh_feriado`) por passo, sem interação com o dia da "
+            "semana nem distinção entre feriados de diferentes impactos. No treino de 2024–2025 para 2026, "
+            "o único 1º de janeiro entre os alvos foi o de 2025. O de 2024 entrou nas defasagens iniciais. "
+            "O modelo subestimou a queda de carga no Ano-Novo e somou os efeitos de feriado e de fim de semana "
+            "nos domingos analisados. Os resultados descrevem as datas avaliadas."
+        )
+        st.caption("Os eventos identificam o contexto do episódio. A comparação é descritiva.")
 
 
-def render_version_examples(frame, paired):
-    st.write("Estabilidade numérica diz respeito à solução do ajuste, e o erro preditivo é medido sobre os alvos da avaliação.")
+def render_version_examples(paired):
+    st.markdown("**V2 × V3 × V4**")
+    st.write(
+        "V2 e V3 usaram as mesmas emissões e horas previstas nos dois horizontes. Em 24 h (UTC), "
+        "a padronização do OLS e a redução do corte de valores singulares mudaram o ajuste do OLS bruto "
+        "da V2 para o OLS estabilizado da V3. O MAE caiu de 1.088,13 para 1.080,91 MWmed na validação "
+        "e subiu de 1.094,37 para 1.098,97 MWmed no teste. Em 48 h (São Paulo), o OLS estabilizado "
+        "teve MAE 0,47 MWmed menor que o Ridge 1 na validação e 0,25 MWmed maior no teste "
+        "(1.285,14 ante 1.284,89 MWmed). A V4 ajustou a verificação de posto e manteve o ajuste selecionado da V3."
+    )
     scope = {
         "alvo_id": versions.TARGET, "unidade": "MWmed", "cenario": "hipotese_Sao_Paulo",
         "horizonte_h": 48, "bloco_horas": "1–48 h", "escopo_avaliacao": "retrospectiva_nao_cego",
     }
-    examples = scope_rows(frame, **scope, etapa="teste_2025", papel="Selecionado")
-    older = examples.set_index("versao").reindex(["v2", "v3", "v4"])
-    st.caption("Exemplos publicados · Hipótese São Paulo · 48 h completas.")
-    if older["mae_mwmed"].notna().all():
-        v2, v3, v4 = older["mae_mwmed"]
-        st.write(f"No teste de 2025, a V2 ({model_label(older.at['v2', 'modelo'])}) teve MAE de "
-                 f"{_number(v2, 'MWmed')} e a V3 ({model_label(older.at['v3', 'modelo'])}), de "
-                 f"{_number(v3, 'MWmed')}. São agregados descritivos de estimadores selecionados em cada versão.")
-        st.write(f"V3 e V4 exibem {_number(v3, 'MWmed')} e {_number(v4, 'MWmed')} nesse recorte. "
-                 "A concordância na precisão exibida é uma observação sobre os agregados. "
-                 "A correção da verificação de posto na V4 constitui uma mudança de diagnóstico.")
     rows = scope_rows(paired, **scope, versao="v5", versao_ref="v4", modelo="ols_estabilizado",
                       modelo_ref="ols_estabilizado", tipo_comparacao="mesmo_estimador")
     for row in rows.itertuples(index=False):

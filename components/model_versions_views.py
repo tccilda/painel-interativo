@@ -11,7 +11,9 @@ import streamlit as st
 from components.charts import PLOTLY_CONFIG, WEEKDAYS, explorer_chart
 from components.metrics_cards import format_number, metric_cards
 from components.page_frame import CALENDAR_CONTEXT, DAY_LABELS, available_choice, model_label, scope_label
-from components.scientific_results import render_headline, render_new_year, render_time_sensitivity, render_version_examples
+from components.scientific_results import (
+    render_headline, render_new_year, render_time_sensitivity, render_version_examples, render_xgboost,
+)
 from components.tables import csv_bytes, data_table
 from services import model_versions as versions
 from services.analysis_service import largest_errors, temperature_at_issue
@@ -165,9 +167,10 @@ def _render_v5(*, legacy_available):
             "do OLS em todas as etapas e hipóteses do horizonte inteiro."
         )
         st.write(
-            "Um experimento futuro separado pode comparar XGBoost e LightGBM com OLS, Ridge e as referências "
-            "simples, usando os mesmos pares, atributos disponíveis na emissão, ajustes em janelas anteriores "
-            "e um novo período reservado para teste. A avaliação exibida abrange modelos lineares e referências simples."
+            "O experimento complementar com XGBoost foi concluído com o desenho de avaliação da V5. "
+            "Os resultados em pares comuns estão em Avaliação de Desempenho e Erros. "
+            "O OLS estabilizado permanece como estimador selecionado da V5. "
+            "O LightGBM é uma extensão para um experimento futuro."
         )
 
 
@@ -348,6 +351,8 @@ def render_evolution():
         _paired_section(tables["pares"], horizon, stage, scenario, block, role, model, population)
     _horizon_summary(tables["globais"], stage, scenario, version)
     render_time_sensitivity(tables["globais"], selected)
+    if version in ("Todas", "v5"):
+        render_xgboost(horizon, stage, scenario, block)
     render_new_year(tables["globais"], default_scenario=scenario, default_horizon=horizon)
     if version in ("Todas", "v5") and scenario != "sem_cenario_bruto" and role != "Referência":
         selected = population.loc[population["versao"].eq("v5"), "modelo"]
@@ -401,7 +406,7 @@ def render_evolution():
             "- **V5** versionou os atos, com vigência e revogação quando documentadas, incorporou eventos locais "
             "verificados e publicou previsões e métricas. A comparação V4 × V5 usa pares e estimadores em comum."
         )
-        render_version_examples(tables["globais"], tables["pares"])
+        render_version_examples(tables["pares"])
         if version in ("Todas", "v5"):
             st.caption("Esta tabela consulta o catálogo histórico de disponibilidade (Piloto e V1–V4). A V5 tem métricas e cobertura em seções próprias nesta aba.")
         subset = _filter(tables["disponibilidade"], horizon, stage, scenario)
@@ -583,6 +588,8 @@ def _episode_section(scenario, stage, horizon, block, model):
             selection = (st.slider("Temperatura no alvo (°C)", *limits, limits, format="localized",
                                    help="Média das estações disponíveis no alvo, para análise retrospectiva.")
                          if limits[0] < limits[1] else limits)
+            if limits[0] < limits[1]:
+                st.caption(f"Faixa selecionada · {format_number(selection[0])} a {format_number(selection[1])} °C")
         worst = largest_errors(rows, weekday=weekdays or None, day_types=days or None,
                                temp_range=selection if selection != limits and not temperatures.empty else None, limit=30)
         if worst.empty:

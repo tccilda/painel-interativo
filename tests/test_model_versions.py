@@ -14,6 +14,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from components import model_versions_views as views
+from components import scientific_results as scientific_views
 from components.charts import calendar_profile_chart
 from components.metrics_cards import format_number
 from components.page_frame import model_label
@@ -207,8 +208,10 @@ def test_clean_checkout_ships_real_v5_sample(monkeypatch, tmp_path):
         "duas hipóteses", "UTC e São Paulo", "aparecem no horário de São Paulo",
         "informação de contexto", "A621 e A601", "até 1 h de defasagem", "sem preenchimento de lacunas",
         "série composta", "leitura anterior", "atos já conhecidos no momento da emissão", "CON-01",
-        "XGBoost e LightGBM",
+        "XGBoost foi concluído", "Avaliação de Desempenho e Erros", "LightGBM é uma extensão para um experimento futuro",
     ))
+    assert_fixed(page, "Versão", "V5")
+    assert not any(widget.key == "xgboost_model" for widget in page.selectbox)
     temperature = next(card for card in page.metric if card.label == "Temperatura em t₀")
     assert all(word in temperature.proto.help for word in ("contexto", "1 h", "A621", "A601", "causal"))
     assert not any("97 emissões reais" in item.value for item in page.caption)
@@ -427,6 +430,8 @@ def test_v5_evaluation_uses_one_month_and_filters_real_episodes(monkeypatch, tmp
     assert episodes["Erro absoluto (MWmed)"].tolist() == expected.map(lambda v: format_number(v, 2)).tolist()
     assert "Eventos" in episodes and episodes["Eventos"].eq("N/D").any()
     assert app.slider[0].proto.format == "localized"
+    lo, hi = (format_number(value) for value in app.slider[0].value)
+    assert any(item.value == f"Faixa selecionada · {lo} a {hi} °C" for item in app.caption)
     exports = [item.proto.label for item in app.get("download_button")]
     assert {"Exportar episódios", "Exportar métricas do recorte", "Exportar pares comuns"}.issubset(exports)
     first_month = with_label(app.selectbox, "Mês da emissão (amostra V5)")
@@ -610,6 +615,84 @@ def test_compact_manifest_rejects_tampered_metrics(tmp_path):
         changed.write(b"\n")
     with pytest.raises(ValueError, match="SHA-256 divergente: metricas_globais_v5.csv"):
         versions.metric_tables(str(tmp_path))
+
+
+@pytest.mark.parametrize(("file_to_change", "message"), [
+    ("MANIFESTO_xgboost.json", "SHA-256 divergente: MANIFESTO_xgboost.json"),
+    ("metricas_globais_xgboost.csv", "SHA-256 divergente: metricas_globais_xgboost.csv"),
+])
+def test_experimental_manifest_rejects_tampered_files(tmp_path, file_to_change, message):
+    directory = tmp_path / versions.XGBOOST
+    shutil.copytree(versions.root() / versions.XGBOOST, directory)
+    with (directory / file_to_change).open("ab") as changed:
+        changed.write(b"\n")
+    with pytest.raises(ValueError, match=message):
+        versions.xgboost_tables(str(tmp_path))
+
+
+def test_xgboost_filters_candidacies_and_exports_original_paired_metrics(monkeypatch):
+    original = versions.root() / versions.XGBOOST / "comparacao_xgboost_regressoes_pares_comuns.csv"
+    source = versions.read_csv(original)
+    assert set(source["versao"]) == {versions.XGBOOST} and set(source["versao_ref"]) == {"v5"}
+    assert len(source) == 118
+    ols = source.loc[source["modelo_ref"].eq("ols_estabilizado")]
+    assert ols["n_pares_comuns"].tolist() == ols["n_pares_v4"].tolist() == ols["n_pares_v5"].tolist()
+    assert (ols["mae_mwmed_v5"] - ols["mae_mwmed_v4"]).tolist() == pytest.approx(ols["delta_mae_mwmed"].tolist())
+    assert ols["delta_mae_mwmed"].gt(0).all() and ols["delta_mape_pp"].gt(0).all()
+    capture = {}
+    csv_bytes = scientific_views.csv_bytes
+
+    def export(frame):
+        data = csv_bytes(frame)
+        if "versao" in frame and frame["versao"].eq(versions.XGBOOST).all() and len(frame):
+            capture["paired" if "modelo_ref" in frame else "globais"] = data
+        return data
+
+    monkeypatch.setattr(scientific_views, "csv_bytes", export)
+    app = AppTest.from_string(
+        "from components.model_versions_views import render_evolution; render_evolution()", default_timeout=60,
+    ).run()
+    experiment = with_label(app.expander, "Experimento complementar · XGBoost")
+    methodology = with_label(app.expander, "Disponibilidade e detalhes metodológicos")
+    assert any(all(word in item.value for word in ("1.088,13", "1.080,91", "1.094,37", "1.098,97",
+                                                    "1.285,14", "1.284,89", "OLS bruto", "Ridge 1",
+                                                    "0,47 MWmed", "verificação de posto"))
+               for item in methodology.markdown)
+    assert "Selecionado" == app.selectbox(key="evolution_role").value
+    assert experiment.selectbox[0].value == versions.XGBOOST_WINNER
+    assert app.dataframe[0].value["Estimador"].tolist()[-1] == "OLS estabilizado"
+    app.radio(key="evolution_horizon").set_value(48).run()
+    app.selectbox(key="evolution_scenario").set_value("hipotese_Sao_Paulo")
+    app.selectbox(key="evolution_block").set_value("25–48 h").run()
+    assert not app.exception and not app.warning
+    experiment = with_label(app.expander, "Experimento complementar · XGBoost")
+    assert any(all(word in item.value for word in ("erro_medio_mwmed", "previsto − observado",
+                                                    "positivo indica superestimação", "negativo indica subestimação"))
+               for item in experiment.caption)
+    paired = experiment.dataframe[1]
+    displayed_ols = paired.value.set_index("modelo_ref").loc["OLS estabilizado"]
+    assert displayed_ols["n_pares_comuns"] == displayed_ols["n_mape_validos_comuns"] == "104.760"
+    labels = json.loads(paired.proto.columns)
+    assert labels["mae_mwmed_v4"]["label"] == "MAE do comparador (MWmed)"
+    assert labels["mae_mwmed_v5"]["label"] == "MAE do XGBoost (MWmed)"
+    query = "cenario == 'hipotese_Sao_Paulo' and horizonte_h == 48 and etapa == 'teste_2025' and bloco_horas == '25–48 h'"
+    pd.testing.assert_frame_equal(versions.read_csv(BytesIO(capture["paired"])), source.query(query).reset_index(drop=True))
+    globals_ = versions.read_csv(original.with_name("metricas_globais_xgboost.csv"))
+    wanted = globals_.query(query).query("eh_selecionado == 1").reset_index(drop=True)
+    pd.testing.assert_frame_equal(versions.read_csv(BytesIO(capture["globais"])), wanted)
+    assert experiment.dataframe[0].value["erro_medio_mwmed"].tolist() == [
+        format_number(wanted["erro_medio_mwmed"].iloc[0], 2)
+    ]
+
+    app.selectbox(key="xgboost_model").set_value("xgboost_d4_lr003_n300").run()
+    experiment = with_label(app.expander, "Experimento complementar · XGBoost")
+    assert experiment.dataframe[0].value.iloc[0].eq("N/D").all()
+    assert any("Candidato não selecionado" in caption.value for caption in experiment.caption)
+    assert not experiment.get("download_button")
+    app.selectbox(key="evolution_stage").set_value("validacao_1s2025").run()
+    experiment = with_label(app.expander, "Experimento complementar · XGBoost")
+    assert experiment.dataframe[0].value["n_pares"].tolist() == ["103.032"]
+    assert any("pares comuns só foi publicada" in caption.value for caption in experiment.caption)
 
 
 def test_https_detail_fetches_only_requested_partition_and_checks_hash(monkeypatch, tmp_path):
