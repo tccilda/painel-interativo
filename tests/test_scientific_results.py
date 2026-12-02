@@ -115,7 +115,7 @@ def test_science_views_follow_performance_controls_and_load_case_on_demand(monke
     ).run()
     app.selectbox(key="evolution_scenario").set_value(SCENARIOS[1]).run()
     assert not app.exception
-    assert [card.value for card in app.metric] == ["1.080,64 MWmed", "2.022,87 MWmed", "5.508,19 MWmed"]
+    assert [card.value.replace("**", "") for card in app.metric] == ["1.080,64 MWmed", "2.022,87 MWmed", "5.508,19 MWmed"]
     assert [card.delta for card in app.metric[1:]] == ["46,58% · redução do MAE", "80,38% · redução do MAE"]
     assert any("104.760 pares" in item.value for item in app.caption)
     chart = json.loads(app.get("plotly_chart")[0].proto.spec)
@@ -123,11 +123,11 @@ def test_science_views_follow_performance_controls_and_load_case_on_demand(monke
     sensitivity = next(box for box in app.expander if box.label == "Sensibilidade à hipótese de horário")
     assert sensitivity.dataframe[0].value["São Paulo"].iloc[0] == "1.080,6430"
     app.radio(key="evolution_horizon").set_value(48).run()
-    assert app.metric[0].value == "1.262,65 MWmed"
+    assert app.metric[0].value.replace("**", "") == "1.262,65 MWmed"
     assert [card.delta for card in app.metric[1:]] == ["37,65% · redução do MAE", "78,43% · redução do MAE"]
     case = next(box for box in app.expander if "Estudo de caso" in box.label)
     assert list(case.children.values())[:2] == [case.caption[0], case.toggle[0]]
-    assert "As curvas de carga do Natal e do Ano-Novo foram semelhantes." in case.caption[0].value
+    assert "As curvas de carga do Natal e do Ano-Novo foram semelhantes" in case.caption[0].value
     assert case_reads == [] and not case.get("plotly_chart")
 
     app.toggle(key="science_load_new_year").set_value(True).run()
@@ -143,7 +143,8 @@ def test_science_views_follow_performance_controls_and_load_case_on_demand(monke
     assert {trace["name"] for trace in plot["data"]} == {"Histórico", "Previsto", "Real", "Semana anterior", "Persistência"}
     paragraphs = " ".join(row.value for row in case.markdown)
     assert all(term in paragraphs for term in ("passos 1 a 23", "25/12", "0,994", "455 a 493", "11 das 16",
-                                               "eh_feriado", "sem interação", "único 1º de janeiro"))
+                                               "8.616 pares comuns", "meia-noite local", "eh_feriado"))
+    assert paragraphs.count("A referência sazonal semanal teve MAE menor nesta emissão.") == 1
     case_reads.clear()
     app.radio(key="science_case_horizon").set_value(24).run()
     case = next(box for box in app.expander if "Estudo de caso" in box.label)
@@ -151,6 +152,75 @@ def test_science_views_follow_performance_controls_and_load_case_on_demand(monke
     assert case_reads == ["24__hipotese_UTC__retrospectiva_2026__2026-01.parquet", SCENARIOS[0]]
     assert case.dataframe[0].value["MAE da emissão (MWmed)"].iloc[0] == "2.340,24"
 
+
+@pytest.mark.parametrize(
+    ("case_mae", "aggregate_mae", "expected"),
+    [
+        (500, 2400, 1),
+        (2400, 2400, 0),
+        (500, 1000, 0),
+        (None, 2400, 0),
+        (500, None, 0),
+        (500, float("inf"), 0),
+        (500, 1140.207878, 0),
+    ],
+    ids=["menor", "emissao-inverte", "agregado-inverte", "emissao-ausente", "agregado-ausente",
+         "agregado-infinito", "agregado-empata"],
+)
+def test_new_year_conclusion_is_conditional_and_unique(monkeypatch, global_metrics, case_mae, aggregate_mae, expected):
+    from components import scientific_results as views
+
+    source = global_metrics.copy()
+    scope = (
+        source["versao"].eq("v5") & source["cenario"].eq(SCENARIOS[0])
+        & source["etapa"].eq("retrospectiva_2026") & source["horizonte_h"].eq(24)
+        & source["modelo"].isin(["sazonal_semanal", "ols_estabilizado"])
+    )
+    source.loc[scope & source["modelo"].eq("ols_estabilizado"), "mae_mwmed"] = 1140.207878
+    source.loc[scope & source["modelo"].eq("sazonal_semanal"), "mae_mwmed"] = aggregate_mae
+
+    def compare(future, methods):
+        common, metrics = common_issue_metrics(future, methods)
+        metrics["sazonal_semanal"]["mae"] = case_mae
+        return common, metrics
+
+    monkeypatch.setattr(versions, "metric_tables", lambda directory: {"globais": source})
+    monkeypatch.setattr(views, "common_issue_metrics", compare)
+    app = AppTest.from_string(
+        "from components.scientific_results import render_new_year\n"
+        "from services.model_versions import metric_tables\n"
+        "render_new_year(metric_tables('')['globais'], default_scenario='hipotese_UTC', default_horizon=24)"
+    )
+    app.session_state["science_load_new_year"] = True
+    app.run()
+    assert not app.exception
+    messages = [row.value for row in [*app.markdown, *app.caption]]
+    assert sum("A referência sazonal semanal teve MAE menor nesta emissão." in message
+               for message in messages) == expected
+
+
+@pytest.mark.parametrize(("loader", "script", "warning"), [
+    ("detail_index", "from components.model_versions_views import render_explorer; render_explorer(None)",
+     "Fonte detalhada indisponível."),
+    ("metric_tables", "from components.model_versions_views import render_evolution; render_evolution()",
+     "Métricas indisponíveis."),
+    ("load_scenario", "from components.model_versions_views import render_seasonality; render_seasonality(None)",
+     "Série auditada indisponível."),
+    ("xgboost_tables", "from components.scientific_results import render_xgboost; "
+     "render_xgboost(24, 'teste_2025', 'hipotese_UTC', '1–24 h')", "Métricas experimentais indisponíveis."),
+])
+def test_public_warnings_hide_paths_but_log_diagnostics(monkeypatch, caplog, loader, script, warning):
+    marker = "C:/exemplo-interno/arquivo.csv"
+
+    def unavailable(*args):
+        raise OSError(marker)
+
+    monkeypatch.setattr(versions, loader, unavailable)
+    app = AppTest.from_string(script).run()
+    assert not app.exception
+    assert len(app.warning) == 1 and app.warning[0].value.startswith(warning)
+    assert marker not in app.warning[0].value
+    assert marker in caplog.text
 
 
 def test_visible_reduction_preserves_negative_sign_and_unavailable_reference(monkeypatch):

@@ -1,5 +1,7 @@
 """Comparação compacta, cobertura recolhível e investigação de erros."""
 
+import logging
+
 import pandas as pd
 import streamlit as st
 
@@ -8,6 +10,8 @@ from components.page_frame import DAY_LABELS, SCOPE_LABELS, SPLIT_LABELS, get_ca
 from components.tables import csv_bytes, data_table
 from services.analysis_service import build_evaluation_rows, comparison_metrics, error_by_lead, forecast_identifier, largest_errors
 from services.archive_analysis import prepare_archive_evaluation, fast_comparison_metrics, fast_error_by_lead, merge_reported_metrics
+
+logger = logging.getLogger(__name__)
 
 SEGMENTS = [(24, "1–24 h"), (48, "1–24 h"), (48, "25–48 h"), (48, "1–48 h")]
 
@@ -74,8 +78,9 @@ def render() -> None:
                 summary = merge_reported_metrics(summary, bundle.reported_metrics, region=settings.region, unit=settings.unit)
             elif "metric_origin" not in summary:
                 summary["metric_origin"] = "Recalculada dos pares disponíveis"
-    except ValueError as exc:
-        st.error(f"Avaliação indisponível: {exc}")
+    except ValueError:
+        logger.exception("Falha ao preparar a avaliação no leitor local")
+        st.error("Avaliação indisponível. Confira o recorte e os dados locais.")
         return
     if summary.empty:
         st.info("Nenhum par disponível para avaliação.")
@@ -131,8 +136,9 @@ def render() -> None:
             figure = degradation_chart(by_lead, unit=settings.unit, metric=metric.lower())
             figure.update_layout(title_text=None, margin={"t": 20})
             st.plotly_chart(figure, width="stretch", config=PLOTLY_CONFIG)
-    except ValueError as exc:
-        st.error(f"Curva indisponível: {exc}")
+    except ValueError:
+        logger.exception("Falha ao preparar a curva por antecedência no leitor local")
+        st.error("Curva indisponível para este recorte.")
     st.subheader("Maiores Erros")
     filters = st.columns([1, 1.15, 1.4, 1.6])
     with filters[0]:

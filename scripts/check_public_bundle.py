@@ -32,7 +32,7 @@ DEMO_FILENAMES = (
 REQUIRED_PUBLIC_FILES = (
     "streamlit_app.py", "requirements.txt", "README.md", ".gitignore", ".streamlit/config.toml",
     "app_pages/__init__.py", "app_pages/explorador.py", "app_pages/desempenho.py", "app_pages/sazonalidade.py",
-    "components/__init__.py", "components/charts.py", "components/metrics_cards.py",
+    "components/__init__.py", "components/charts.py", "components/dashboard.css", "components/metrics_cards.py",
     "components/page_frame.py", "components/sidebar.py", "components/tables.py",
     "contracts/__init__.py", "contracts/forecast_schema.py", "services/__init__.py",
     "services/analysis_service.py", "services/app_data.py", "services/archive_analysis.py",

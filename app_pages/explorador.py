@@ -1,6 +1,7 @@
 """Explorador compacto: uma emissão, quatro indicadores e quatro curvas."""
 
 from dataclasses import replace
+import logging
 
 import pandas as pd
 import streamlit as st
@@ -12,6 +13,8 @@ from components.tables import data_table
 from services.analysis_service import calendar_for_targets, explorer_frame, temperature_at_issue
 from services.forecast_service import export_forecast_csv, forecast_summary, prepare_evaluation
 from services.metrics_service import calculate_metrics
+
+logger = logging.getLogger(__name__)
 
 
 def render() -> None:
@@ -57,8 +60,9 @@ def _render_legacy(context=None, catalog=None) -> None:
     aligned = prepare_evaluation(forecast, bundle.observations)
     try:
         metrics = calculate_metrics(aligned)
-    except ValueError as exc:
-        st.error(f"Erro indisponível: {exc}")
+    except ValueError:
+        logger.exception("Falha ao avaliar a emissão selecionada no leitor local")
+        st.error("Indicadores indisponíveis para esta emissão. Confira a seleção e os dados locais.")
         metrics = {"mae": None, "n_pairs": 0}
     temperature = temperature_at_issue(bundle.weather, forecast.issued_at, forecast.region, station=settings.station)
     calendar = calendar_for_targets(forecast, bundle.calendar)

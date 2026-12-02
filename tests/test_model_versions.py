@@ -63,7 +63,7 @@ def with_label(widgets, label):
 
 def assert_fixed(page, label, value):
     assert all(widget.label != label for widget in page.selectbox)
-    assert any(item.value == f"{label} · {value}" for item in page.caption)
+    assert any(item.value == f"**{label}**  \n{value}" for item in page.caption)
 
 
 def select_estimator(app, model):
@@ -257,7 +257,10 @@ def test_issue_comparison_uses_common_targets_and_excludes_zero_only_from_mape(m
     monkeypatch.setattr(versions, "forecast_detail", detail_with_gaps)
     page = AppTest.from_file(ROOT / "streamlit_app.py", default_timeout=60).run()
     assert not page.exception and not page.warning
-    assert any("23 de 24 alvos em comum para o MAE · 22 para o MAPE" in x.value for x in page.caption)
+    note = "23 de 24 alvos em comum para o MAE · 22 para o MAPE"
+    assert not any("alvos em comum para o MAE" in item.value for item in page.caption)
+    details = with_label(page.expander, "Detalhes metodológicos")
+    assert any(note in item.value for item in details.markdown)
     metrics = page.dataframe[0].value
     assert metrics["MAE (MWmed)"].tolist() == ["1.749,13", "1.921,74", "1.830,43"]
     assert metrics["MAPE (%)"].tolist() == ["0,03", "0,50", "0,25"]
@@ -310,9 +313,12 @@ def test_direct_retrospective_then_switches_stage_scenario_and_horizon(monkeypat
         page.radio(key="v5_explorer_horizon").set_value(horizon).run()
         assert not page.exception and not page.warning
         assert hourly_values(page)["Passo"].tolist() == [str(step) for step in range(1, horizon + 1)]
+        context = f"V5 · {versions.STAGES[stage]} · {horizon} h · {versions.SCENARIOS[scenario]}"
+        details = with_label(page.expander, "Detalhes metodológicos")
+        assert any(item.value == context for item in details.markdown)
+        assert not any(item.value.startswith(f"V5 · {versions.REGION} ·") for item in page.caption)
         if stage == "retrospectiva_2026":
             assert_fixed(page, "Hora da emissão (horário de São Paulo)", "00:00")
-            assert any(f"Retrospectiva 2026 · {horizon} h · {versions.SCENARIOS[scenario]}" in x.value for x in page.caption)
 
 
 def test_v5_explorer_updates_month_date_and_model_in_the_same_session(monkeypatch, tmp_path):
@@ -639,6 +645,11 @@ def test_xgboost_filters_candidacies_and_exports_original_paired_metrics(monkeyp
     assert ols["n_pares_comuns"].tolist() == ols["n_pares_v4"].tolist() == ols["n_pares_v5"].tolist()
     assert (ols["mae_mwmed_v5"] - ols["mae_mwmed_v4"]).tolist() == pytest.approx(ols["delta_mae_mwmed"].tolist())
     assert ols["delta_mae_mwmed"].gt(0).all() and ols["delta_mape_pp"].gt(0).all()
+    assert len(ols) == 24 and ols["delta_rmse_mwmed"].gt(0).sum() == 23
+    exception = ols.loc[ols["delta_rmse_mwmed"].lt(0)].iloc[0]
+    assert (exception["etapa"], exception["cenario"], exception["horizonte_h"]) == (
+        "retrospectiva_2026", "hipotese_Sao_Paulo", 24,
+    )
     capture = {}
     csv_bytes = scientific_views.csv_bytes
 
@@ -660,6 +671,8 @@ def test_xgboost_filters_candidacies_and_exports_original_paired_metrics(monkeyp
                for item in methodology.markdown)
     assert "Selecionado" == app.selectbox(key="evolution_role").value
     assert experiment.selectbox[0].value == versions.XGBOOST_WINNER
+    assert any("A configuração selecionada" in item.value and "23 recortes" in item.value
+               for item in experiment.markdown)
     assert app.dataframe[0].value["Estimador"].tolist()[-1] == "OLS estabilizado"
     app.radio(key="evolution_horizon").set_value(48).run()
     app.selectbox(key="evolution_scenario").set_value("hipotese_Sao_Paulo")
@@ -693,6 +706,7 @@ def test_xgboost_filters_candidacies_and_exports_original_paired_metrics(monkeyp
     experiment = with_label(app.expander, "Experimento complementar · XGBoost")
     assert experiment.dataframe[0].value["n_pares"].tolist() == ["103.032"]
     assert any("pares comuns só foi publicada" in caption.value for caption in experiment.caption)
+    assert not any("nos 24 recortes" in item.value for item in experiment.markdown)
 
 
 def test_https_detail_fetches_only_requested_partition_and_checks_hash(monkeypatch, tmp_path):

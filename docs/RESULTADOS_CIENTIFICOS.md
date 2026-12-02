@@ -41,9 +41,24 @@ O estudo consulta a emissão real de 1º de janeiro às 00:00 locais declarada n
 
 Em 48 h sob a hipótese UTC, o maior erro absoluto do OLS foi 7.838,44 MWmed, no passo 34, em 2 de janeiro às 10:00 no horário de São Paulo. A sazonal semanal teve o menor MAE nas quatro combinações dessa emissão. No recorte completo de retrospectiva, o OLS teve MAE menor que a mesma referência. O episódio ilustra variação de desempenho entre emissões e o calendário descreve o contexto observado.
 
+## Feriados administrativos federais
+
+Foram selecionadas as 16 datas do inventário entre 01/01/2025 e 31/10/2026 com feriado ativo de âmbito administrativo federal. O modelo de 24 h foi avaliado separadamente, com validação, teste e retrospectiva no período. A seleção usa a data civil do alvo no horário de São Paulo, após aplicar cada hipótese de interpretação do carimbo do ONS. A máscara exige carga observada, previsão OLS e referência sazonal finitas no mesmo par de emissão e alvo. Cada hipótese contém 8.616 pares comuns. O MAE agregado pesa os pares igualmente. Emissões sobrepostas podem prever o mesmo alvo, de modo que o tamanho da amostra de pares não é o número de alvos horários distintos.
+
+| Hipótese | MAE OLS (MWmed) | MAE sazonal (MWmed) | Datas com MAE menor do OLS | Com origem à meia-noite local |
+| --- | ---: | ---: | ---: | ---: |
+| São Paulo | 2.517,11 | 4.328,85 | 11 de 16 | 8 de 16 |
+| UTC | 2.541,17 | 4.534,17 | 11 de 16 | 9 de 16 |
+
+Ao restringir à meia-noite local, restam 384 pares por hipótese. A comparação de dias depende da seleção de origens e do protocolo acima. Os resultados descrevem os erros nos alvos selecionados. A semelhança entre os perfis de Natal e Ano-Novo é descritiva. A explicação do ajuste do OLS exige os artefatos de treinamento.
+
+## Experimento complementar XGBoost
+
+As tabelas e exportações separam as alternativas de validação da configuração selecionada. Somente esta tem comparações pareadas publicadas. Em relação ao OLS, MAE e MAPE foram maiores nos 24 recortes declarados. O RMSE foi maior em 23. Na retrospectiva de 2026 de 24 h, hipótese São Paulo, o RMSE do XGBoost foi 8,56 MWmed menor, com MAE 25,49 MWmed maior. Os deltas são calculados como XGBoost menos o comparador V5. A conferência dos CSVs reconcilia agregados e denominadores declarados. A verificação da junção bruta e do treinamento requer outros artefatos. [Configurações e escopo](METODOLOGIA_CIENTIFICA.md#d-estimadores-e-evolução)
+
 ## Evolução V1–V5 e limites
 
-- O inventário histórico preserva o carimbo sem fuso documentado da V1. Os manifestos e resumos de V2–V4 registram os estimadores selecionados. Em 48 h no teste de 2025 sob a hipótese São Paulo, o Ridge 1 da V2 teve MAE de 1.284,89 MWmed, menor que os 1.285,14 MWmed do OLS estabilizado da V3. Esse contraste é descritivo.
+- O inventário histórico preserva o carimbo sem fuso documentado da V1. Os manifestos e resumos de V2–V4 registram os estimadores selecionados. Em 48 h no teste de 2025 sob a hipótese São Paulo, o Ridge 1 da V2 teve MAE de 1.284,89 MWmed, menor que os 1.285,14 MWmed do OLS estabilizado da V3. O contraste é descritivo. As contagens dos agregados não demonstram identidade de emissões e alvos.
 - Os 118 agregados compartilhados pela V3 e V4 foram comparados pela chave completa. A maior diferença observada foi inferior a 0,000000001 MWmed em MAE e RMSE e a 0,00000000001 ponto percentual em MAPE. A documentação histórica registra a mudança na verificação de posto na V4. Estabilidade numérica e desempenho preditivo são propriedades distintas.
 - No arquivo de pares comuns, o OLS V5 em 48 h sob a hipótese São Paulo teve MAE 22,48 MWmed menor que a V4 no teste de 2025 (209.520 pares) e 12,98 MWmed maior na retrospectiva de 2026 (347.760 pares). A comparação usa os pares declarados no arquivo fornecido. A reconstrução independente de toda a junção exige as previsões originais da V4.
 - O escopo declarado é retrospectivo. O protocolo completo de treinamento e a disponibilidade dos atributos na emissão ainda precisam de validação reproduzível para concluir sobre vazamento temporal.

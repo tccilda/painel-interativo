@@ -59,9 +59,20 @@ OLS ajusta coeficientes para minimizar a soma dos quadrados dos resíduos em exe
 | V4 | **Comprovada nas métricas comuns.** Os 118 agregados alinhados V3/V4 diferem menos de 10⁻⁹ MWmed em MAE e RMSE. O resumo registra ampliação de cortes e preservação dos pares. A correção do diagnóstico de posto é **parcialmente comprovada** pela documentação histórica, sem o código executado. |
 | V5 | **Comprovada na entrega.** Calendário versionado, inventário de vigência e métricas publicadas. Em 48 h, sob a hipótese São Paulo, V5 − V4 foi −22,48 MWmed no teste de 2025 e +12,98 MWmed na retrospectiva de 2026, usando o arquivo fornecido de pares comuns. A junção integral requer os pares brutos V4. |
 
-Em 48 h completas no teste de 2025, hipótese São Paulo, o Ridge 1 selecionado da V2 teve MAE 1.284,89 MWmed e o OLS selecionado da V3, 1.285,14 MWmed. O contraste é descritivo e envolve estimadores diferentes. V1 fica isolada dos recortes posteriores em razão do carimbo.
+Em 48 h completas no teste de 2025, hipótese São Paulo, o Ridge 1 selecionado da V2 teve MAE 1.284,89 MWmed e o OLS selecionado da V3, 1.285,14 MWmed. O contraste é descritivo e envolve estimadores diferentes. As contagens compatíveis da V2 e da V3 não comprovam identidade de emissões e alvos. Para verificar o pareamento seriam necessários os registros brutos com ambas as chaves e o passo. V1 fica isolada dos recortes posteriores em razão do carimbo.
 
-**Hipótese para experimento opcional.** XGBoost ou LightGBM permitem interações e respostas não lineares, com maior espaço de ajuste. Se aprovado, comparar um deles com OLS, Ridge e referências nos mesmos alvos, atributos comprovadamente disponíveis em `t₀` e orçamento de busca declarado. Usar validação cronológica por origem com pré-processamento ajustado dentro de cada janela e reservar um período objetivo jamais usado na escolha. Publicar estabilidade por passo e custo, além dos erros. Nenhuma métrica desses métodos integra a entrega atual. [Chen e Guestrin, 2016, DOI 10.1145/2939672.2939785](https://arxiv.org/abs/1603.02754) · [Ke et al., 2017, NeurIPS](https://proceedings.neurips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html)
+**Comprovada nos agregados exportados.** O experimento XGBoost integra a aba Desempenho como comparação complementar. A validação considerou seis configurações, identificadas por profundidade, taxa de aprendizado e número de árvores. A seleção declarada usou MAE de validação. O teste e a retrospectiva disponibilizam a configuração selecionada. [Manifesto do experimento](../data/versions/exp_xgboost_v5/MANIFESTO_xgboost.json) · [Chen e Guestrin, 2016, DOI 10.1145/2939672.2939785](https://arxiv.org/abs/1603.02754)
+
+| Identificador | Profundidade | Taxa | Árvores | Papel |
+| --- | ---: | ---: | ---: | --- |
+| `xgboost_d4_lr003_n300` | 4 | 0,03 | 300 | Alternativa |
+| `xgboost_d4_lr005_n200` | 4 | 0,05 | 200 | Alternativa |
+| `xgboost_d4_lr005_n400` | 4 | 0,05 | 400 | Alternativa |
+| `xgboost_d6_lr003_n300` | 6 | 0,03 | 300 | Selecionada |
+| `xgboost_d6_lr005_n200` | 6 | 0,05 | 200 | Alternativa |
+| `xgboost_d6_lr005_n400` | 6 | 0,05 | 400 | Alternativa |
+
+Para a configuração selecionada, as 118 linhas fornecidas em pares comuns incluem 24 comparações com o OLS estabilizado. O XGBoost teve MAE e MAPE maiores nos 24 recortes e RMSE maior em 23. A exceção foi o RMSE da retrospectiva de 2026, modelo independente de 24 h, hipótese São Paulo. Os dicionários e CSVs permitem reconciliar os agregados, denominadores e deltas declarados. Para refazer a interseção a partir das previsões e verificar disponibilidade dos atributos em `t₀`, são necessários os artefatos brutos e o protocolo executado. A V5 conserva o OLS estabilizado como estimador selecionado. [Comparações em pares comuns](../data/versions/exp_xgboost_v5/comparacao_xgboost_regressoes_pares_comuns.csv)
 
 ## E. Clima, calendário e Ano-Novo
 
@@ -70,6 +81,8 @@ Em 48 h completas no teste de 2025, hipótese São Paulo, o Ridge 1 selecionado 
 **Comprovada no inventário.** Atos municipais e estaduais têm alcance territorial próprio. Pontos facultativos administrativos valem para o órgão ou esfera indicados. A regra de elegibilidade usa o conhecimento registrado na emissão e preserva eventos simultâneos sem multiplicar horas. 1º de janeiro é feriado nacional, conforme a Lei 662/1949 com redação da Lei 10.607/2002. O ID exportado para o episódio de 2026 remete à portaria federal do inventário e deve conservar seu campo de alcance administrativo. As associações visuais e o limiar exploratório de cinco datas não identificam efeito causal. [Lei 10.607/2002](https://www.planalto.gov.br/ccivil_03/leis/2002/l10607.htm) · [Lei 9.093/1995](https://www.planalto.gov.br/ccivil_03/leis/l9093.htm) · [Eventos versionados](../data/versions/entrega_painel_v5/eventos_calendario_v5.csv)
 
 **Comprovada na emissão de referência.** Em 48 h sob UTC, a emissão de Ano-Novo teve MAE de 3.196,54 MWmed no OLS, 1.501,91 MWmed na sazonal semanal e 3.990,98 MWmed na persistência sobre os mesmos 48 alvos. Na retrospectiva completa de 48 h sob UTC, o OLS teve MAE de 1.320,62 MWmed e a sazonal, 2.412,08 MWmed, com 347.760 pares. O episódio selecionado de contraste limita alegações de desempenho uniforme. [Estudo de caso](RESULTADOS_CIENTIFICOS.md#ano-novo-de-2026)
+
+**Associação descritiva.** A referência semanal usa a carga de 168 h antes do alvo. As 24 horas civis de Natal e Ano-Novo apresentam correlação de aproximadamente 0,994 em ambas as hipóteses. Isso permite formular uma hipótese para o desempenho da referência nessa emissão. A especificação do calendário consta no dicionário da V5. A atribuição de efeitos aos atributos, interações ou alvos de treino requer as matrizes, os coeficientes e o código executado. [Protocolo de feriados e sensibilidade](RESULTADOS_CIENTIFICOS.md#feriados-administrativos-federais)
 
 ## F. Leitura dos resultados e dos denominadores
 

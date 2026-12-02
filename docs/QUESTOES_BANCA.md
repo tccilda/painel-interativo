@@ -40,9 +40,9 @@
 
 **Comprovada no episódio.** Em 48 h sob UTC, a sazonal semanal teve MAE de 1.501,91 MWmed e o OLS, 3.196,54 MWmed, ambos nos mesmos 48 alvos. O padrão se inverte no agregado da mesma retrospectiva. É um contraexemplo à superioridade uniforme. A presença de feriado fornece contexto para investigação, sem atribuição causal.
 
-## Por que não usar XGBoost ou LightGBM agora?
+## O que mostrou o experimento XGBoost?
 
-**Hipótese de trabalho futuro.** Um modelo de árvores pode capturar relações não lineares, mas requer comparação com os modelos existentes nas mesmas origens, atributos disponíveis e período reservado. Já há evidência suficiente para discutir o comportamento das referências lineares e simples. Nenhum resultado de boosting foi produzido para este acervo.
+O experimento complementar avaliou seis configurações na validação. Para a selecionada, com profundidade 6, taxa 0,03 e 300 árvores, os agregados em pares comuns com o OLS mostram MAE e MAPE maiores nos 24 recortes e RMSE maior em 23. A exceção foi o RMSE na retrospectiva de 2026 de 24 h sob a hipótese São Paulo. O resultado se refere à configuração selecionada. O OLS estabilizado continua sendo a referência V5. A auditoria reconciliou os agregados exportados. O pareamento bruto e o treinamento ainda exigem os artefatos executados. [Metodologia e configurações](METODOLOGIA_CIENTIFICA.md#d-estimadores-e-evolução)
 
 ## A demonstração é uma previsão operacional?
 
