@@ -1,6 +1,7 @@
 """Controles e visões do catálogo experimental V1–V5."""
 
 from datetime import timedelta
+import logging
 from urllib.error import URLError
 
 import pandas as pd
@@ -21,6 +22,7 @@ from services.forecast_catalog import forecast_catalog
 from services.scientific_results import common_issue_metrics, issue_frame
 
 
+logger = logging.getLogger(__name__)
 TARGET_CONTEXT = f"A série {versions.TARGET} mede a carga regional do {versions.REGION}, em MWmed."
 
 TEMPERATURE_CONTEXT = (
@@ -91,8 +93,9 @@ def render_explorer(legacy_render):
             legacy_render((bundle, settings), catalog)
             return
         _render_v5(controls, legacy_available="V1" in available)
-    except (OSError, ValueError, KeyError, URLError) as error:
-        st.warning(f"Fonte detalhada indisponível: {error}")
+    except (OSError, ValueError, KeyError, URLError):
+        logger.exception("Falha ao carregar a fonte de previsões detalhadas")
+        st.warning("Fonte detalhada indisponível. Consulte a equipe responsável pelo painel.")
 
 
 def _render_v5(controls, *, legacy_available):
@@ -249,8 +252,9 @@ def _reference_comparison(future, model, t0, horizon, stage, scenario):
             selected["versao"].eq("v5") & selected["bloco_horas"].eq(f"1–{horizon} h")
             & selected["modelo"].isin(global_methods)
         ].set_index("modelo").reindex(global_methods)
-    except (OSError, ValueError, KeyError) as error:
-        global_column.caption(f"Métricas do recorte completo indisponíveis: {error}")
+    except (OSError, ValueError, KeyError):
+        logger.exception("Falha ao carregar as métricas do recorte completo")
+        global_column.caption("Métricas do recorte completo indisponíveis.")
     else:
         columns = {"n_pares": "Pares", "n_mape_validos": "Pares MAPE",
                    "mae_mwmed": "MAE (MWmed)", "mape_pct": "MAPE (%)"}
@@ -276,8 +280,9 @@ def render_evolution():
     st.header("Avaliação de Desempenho e Erros")
     try:
         tables = versions.metric_tables(str(versions.root()))
-    except (OSError, ValueError, KeyError) as error:
-        st.warning(f"Métricas indisponíveis: {error}")
+    except (OSError, ValueError, KeyError):
+        logger.exception("Falha ao carregar as métricas versionadas")
+        st.warning("Métricas indisponíveis. Consulte a equipe responsável pelo painel.")
         return
     with st.container(key="evolution_filters"):
         cols = st.columns([1.15, 1, 1.3, 1.3, .8, 1.2, 1.15])
@@ -585,8 +590,9 @@ def _episode_section(scenario, stage, horizon, block, model):
                     st.info(f"A prévia V5 não inclui previsões horárias para {model_label(model)} neste recorte.")
                     return
                 rows = versions.episode_rows(path, entry["sha256"], model, lo, hi, scenario)
-        except (OSError, ValueError, KeyError, URLError) as error:
-            st.warning(f"Episódios indisponíveis: {error}")
+        except (OSError, ValueError, KeyError, URLError):
+            logger.exception("Falha ao carregar os episódios do recorte")
+            st.warning("Episódios indisponíveis. Confira o recorte selecionado.")
             return
         if rows.empty:
             st.info("Nenhum par com carga observada disponível para este estimador.")
@@ -643,8 +649,9 @@ def render_seasonality(render_profiles):
                          {"Média disponível": "Média disponível", "A621": "A621 · Vila Militar", "A601": "A601 · Seropédica"})
     try:
         value = versions.load_scenario(str(versions.root()), scenario)
-    except (OSError, ValueError, KeyError) as error:
-        st.warning(f"Série auditada indisponível: {error}")
+    except (OSError, ValueError, KeyError):
+        logger.exception("Falha ao carregar a série auditada")
+        st.warning("Série auditada indisponível. Consulte a equipe responsável pelo painel.")
         return
     settings = SidebarSettings("v5", 24, versions.REGION,
                                station=None if station == "Média disponível" else station)

@@ -153,6 +153,75 @@ def test_science_views_follow_performance_controls_and_load_case_on_demand(monke
     assert case.dataframe[0].value["MAE da emissão (MWmed)"].iloc[0] == "2.340,24"
 
 
+@pytest.mark.parametrize(
+    ("case_mae", "aggregate_mae", "expected"),
+    [
+        (500, 2400, 1),
+        (2400, 2400, 0),
+        (500, 1000, 0),
+        (None, 2400, 0),
+        (500, None, 0),
+        (500, float("inf"), 0),
+        (500, 1140.207878, 0),
+    ],
+    ids=["menor", "emissao-inverte", "agregado-inverte", "emissao-ausente", "agregado-ausente",
+         "agregado-infinito", "agregado-empata"],
+)
+def test_new_year_conclusion_is_conditional_and_unique(monkeypatch, global_metrics, case_mae, aggregate_mae, expected):
+    from components import scientific_results as views
+
+    source = global_metrics.copy()
+    scope = (
+        source["versao"].eq("v5") & source["cenario"].eq(SCENARIOS[0])
+        & source["etapa"].eq("retrospectiva_2026") & source["horizonte_h"].eq(24)
+        & source["modelo"].isin(["sazonal_semanal", "ols_estabilizado"])
+    )
+    source.loc[scope & source["modelo"].eq("ols_estabilizado"), "mae_mwmed"] = 1140.207878
+    source.loc[scope & source["modelo"].eq("sazonal_semanal"), "mae_mwmed"] = aggregate_mae
+
+    def compare(future, methods):
+        common, metrics = common_issue_metrics(future, methods)
+        metrics["sazonal_semanal"]["mae"] = case_mae
+        return common, metrics
+
+    monkeypatch.setattr(versions, "metric_tables", lambda directory: {"globais": source})
+    monkeypatch.setattr(views, "common_issue_metrics", compare)
+    app = AppTest.from_string(
+        "from components.scientific_results import render_new_year\n"
+        "from services.model_versions import metric_tables\n"
+        "render_new_year(metric_tables('')['globais'], default_scenario='hipotese_UTC', default_horizon=24)"
+    )
+    app.session_state["science_load_new_year"] = True
+    app.run()
+    assert not app.exception
+    messages = [row.value for row in [*app.markdown, *app.caption]]
+    assert sum("A referência sazonal semanal teve MAE menor nesta emissão." in message
+               for message in messages) == expected
+
+
+@pytest.mark.parametrize(("loader", "script", "warning"), [
+    ("detail_index", "from components.model_versions_views import render_explorer; render_explorer(None)",
+     "Fonte detalhada indisponível."),
+    ("metric_tables", "from components.model_versions_views import render_evolution; render_evolution()",
+     "Métricas indisponíveis."),
+    ("load_scenario", "from components.model_versions_views import render_seasonality; render_seasonality(None)",
+     "Série auditada indisponível."),
+    ("xgboost_tables", "from components.scientific_results import render_xgboost; "
+     "render_xgboost(24, 'teste_2025', 'hipotese_UTC', '1–24 h')", "Métricas experimentais indisponíveis."),
+])
+def test_public_warnings_hide_paths_but_log_diagnostics(monkeypatch, caplog, loader, script, warning):
+    marker = "C:/exemplo-interno/arquivo.csv"
+
+    def unavailable(*args):
+        raise OSError(marker)
+
+    monkeypatch.setattr(versions, loader, unavailable)
+    app = AppTest.from_string(script).run()
+    assert not app.exception
+    assert len(app.warning) == 1 and app.warning[0].value.startswith(warning)
+    assert marker not in app.warning[0].value
+    assert marker in caplog.text
+
 
 def test_visible_reduction_preserves_negative_sign_and_unavailable_reference(monkeypatch):
     from components import scientific_results

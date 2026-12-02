@@ -4,11 +4,11 @@
 
 | Dimensão | Estado verificado |
 | --- | --- |
-| Software | Validado localmente em Windows com a amostra pública. Branch `docs/metodologia` destinada à revisão do grupo em `dev`. |
-| Publicação | [Endereço em uso no repositório anterior](https://monitor-de-previsao-tcc.streamlit.app/). Na consulta de 27/11/2026, o Streamlit mostrou a página de app adormecido. O acesso administrativo ao Community Cloud não estava autenticado no navegador disponível. URL paralela e nova publicação oficial pendentes. |
+| Software | A revisão corretiva concilia a `dev` com o redesign na branch `release/integracao-final`. O SHA candidato e a CI devem ser conferidos no PR da integração. |
+| Publicação | Consulta em 01/12/2026. O endereço principal aponta ao repositório legado. O ambiente de teste abre as três rotas e aponta a `feat/redesign-interface`, com SHA efetivo indeterminado. A homologação da integração depende de acesso administrativo autorizado. [App principal](https://monitor-de-previsao-tcc.streamlit.app/) · [Prévia de teste](https://monitor-de-previsao-teste.streamlit.app/) |
 | Metodologia | Proveniência regional e resultados exportados verificados no recorte indicado. Delimitação na monografia, hipótese oficial, posição e latência da carga e reprodução do treinamento dependem de evidência ou decisão do grupo. |
 
-Em 27/11/2026, a `main` oficial estava em `26bd008` e a `dev` em `c0376f7`. O commit final, a tag e o endereço oficial do novo repositório ficam para depois da revisão e da homologação na nuvem. O SHA da branch de metodologia é verificável no GitHub. Após o merge dessa branch, registre o SHA exato de `dev` usado na homologação paralela.
+A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da ponta do redesign em `a4278ee`. A promoção à `main`, a tag e a publicação definitiva dependem da revisão do candidato, da homologação na nuvem e da autorização do grupo.
 
 ## Histórico
 
@@ -18,7 +18,9 @@ Em 27/11/2026, a `main` oficial estava em `26bd008` e a `dev` em `c0376f7`. O co
 | Amostra pública ampliada | [PR #2](https://github.com/tccilda/painel-interativo/pull/2), merge `8f9ab78` |
 | Acabamento da interface | [PR #3](https://github.com/tccilda/painel-interativo/pull/3), merge `fcb7b09` |
 | Resultados científicos | [PR #4](https://github.com/tccilda/painel-interativo/pull/4), merge `c0376f7` |
-| Fundamentação e preparação da versão final | [Branch docs/metodologia](https://github.com/tccilda/painel-interativo/tree/docs/metodologia), revisão do grupo pendente |
+| Fundamentação e preparação da versão final | [PR #5](https://github.com/tccilda/painel-interativo/pull/5), merge `0786b98` |
+| Experimento complementar e narrativa científica | Commit `a7ff423` da `dev` |
+| Redesign | [PR #6](https://github.com/tccilda/painel-interativo/pull/6), conflito com `dev` reproduzido. Seus commits são ancestrais do merge de preparação `c2a5095` |
 
 ## Verificação local de 27/11/2026
 
@@ -33,8 +35,8 @@ Em 27/11/2026, a `main` oficial estava em `26bd008` e a `dev` em `c0376f7`. O co
 
 A documentação oficial trata organização, repositório, branch e entrada como coordenadas da implantação. A migração será por um app separado. Preserve o endereço em uso até o aceite da substituta. [Procedimento oficial para mudança de origem](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/rename-your-app)
 
-1. Após aprovação e merge da metodologia, registre o SHA de `dev` e mantenha o candidato congelado. Confirme a CI desse SHA em Windows e Ubuntu.
-2. Uma pessoa com administração do repositório e acesso ao workspace `tccilda` entra no [Community Cloud](https://share.streamlit.io/). Em **Create app**, selecione **Deploy a public app from GitHub**. Informe `tccilda/painel-interativo`, branch `dev`, e entrada `streamlit_app.py`. Em **Advanced settings**, selecione Python 3.13. Use um subdomínio paralelo disponível e deixe as fontes externas e a demonstração sintética sem configuração. Se o GitHub negar acesso, o proprietário da organização deve tratar a autorização pelo fluxo oficial. [Acesso ao GitHub](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account)
+1. Após revisão da integração, registre o SHA candidato e mantenha a referência congelada. Confirme a CI desse SHA em Windows e Ubuntu.
+2. Uma pessoa com administração do repositório e acesso ao workspace `tccilda` entra no Community Cloud. Em **Create app**, selecione **Deploy a public app from GitHub**. Informe `tccilda/painel-interativo`, a branch do candidato verificado e a entrada `streamlit_app.py`. Em **Advanced settings**, selecione Python 3.13. Use um subdomínio paralelo disponível e deixe as fontes externas e a demonstração sintética sem configuração. Se o GitHub negar acesso, o proprietário da organização deve tratar a autorização pelo fluxo oficial. [Acesso ao GitHub](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account)
 3. Confira coordenadas, build e SHA associado ao candidato, registre URL e horário, e faça o [roteiro de homologação](DEPLOY_STREAMLIT.md#homologação-em-aplicativo-paralelo) em sessão sem login e em diferentes resoluções. Registre tempo até renderizar em sessão fria e aquecida e consumo de memória quando a plataforma expuser telemetria. Anote qualquer limitação de medição.
 4. Com revisão do grupo, CI e homologação aprovadas, abra PR de `dev` para `main` com merge convencional. Verifique o SHA pós-merge, sincronize `dev` por fast-forward e repita os testes. Registre a tag só após decisão do grupo. Faça um novo deploy a partir da `main` oficial e repita as verificações públicas. A troca de endereço aguarda confirmação do novo app.
 

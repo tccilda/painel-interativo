@@ -53,6 +53,10 @@ Na rodada anterior do repositório legado, **467 testes passaram no Windows**. A
 
 ## Verificação na preparação da versão final
 
+A rodada corretiva parte de `dev` em `a7ff423`, preserva o redesign do [PR #6](https://github.com/tccilda/painel-interativo/pull/6) e a contribuição complementar XGBoost, e registra `release/integracao-final` como branch de revisão. A captura de teste de redesign e o candidato integrado têm referências distintas. O resultado de CI aplicável é o do SHA da integração.
+
+O texto de Ano-Novo condiciona a comparação à disponibilidade dos erros, descreve a sensibilidade das 16 datas avaliadas ao protocolo de origens e qualifica a interpretação do ajuste. A comparação V2 × V3 usa os agregados como evidência descritiva. Os manifestos e arquivos de dados permanecem preservados. [Metodologia](METODOLOGIA_CIENTIFICA.md) · [Homologação](HOMOLOGACAO_FINAL.md)
+
 A suíte executada em 27/11/2026 aprovou **514 testes no Windows**. A seleção pública e as três rotas HTTP passaram. O navegador confirmou a amostra ampliada, cartões com reduções de MAE, filtros de 24 h e 48 h, exportação de uma emissão, sensibilidade às hipóteses, estudo de Ano-Novo e calendário. Uma verificação separada reproduziu 72 MAEs e denominadores em 24 recortes V5. Consulte o [registro da homologação](HOMOLOGACAO_FINAL.md) para detalhes e limites.
 
 A comparação com o CSV oficial do ONS confirma a proveniência regional da carga. O dicionário não documenta o fuso e a borda do carimbo bruto. A reprodução do treinamento exige notebooks, dados e logs. O escopo segue retrospectivo e a capacidade operacional ainda não foi certificada. [Fundamentação metodológica](METODOLOGIA_CIENTIFICA.md)

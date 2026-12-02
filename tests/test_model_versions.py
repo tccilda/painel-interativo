@@ -645,6 +645,11 @@ def test_xgboost_filters_candidacies_and_exports_original_paired_metrics(monkeyp
     assert ols["n_pares_comuns"].tolist() == ols["n_pares_v4"].tolist() == ols["n_pares_v5"].tolist()
     assert (ols["mae_mwmed_v5"] - ols["mae_mwmed_v4"]).tolist() == pytest.approx(ols["delta_mae_mwmed"].tolist())
     assert ols["delta_mae_mwmed"].gt(0).all() and ols["delta_mape_pp"].gt(0).all()
+    assert len(ols) == 24 and ols["delta_rmse_mwmed"].gt(0).sum() == 23
+    exception = ols.loc[ols["delta_rmse_mwmed"].lt(0)].iloc[0]
+    assert (exception["etapa"], exception["cenario"], exception["horizonte_h"]) == (
+        "retrospectiva_2026", "hipotese_Sao_Paulo", 24,
+    )
     capture = {}
     csv_bytes = scientific_views.csv_bytes
 
@@ -666,6 +671,8 @@ def test_xgboost_filters_candidacies_and_exports_original_paired_metrics(monkeyp
                for item in methodology.markdown)
     assert "Selecionado" == app.selectbox(key="evolution_role").value
     assert experiment.selectbox[0].value == versions.XGBOOST_WINNER
+    assert any("A configuração selecionada" in item.value and "23 recortes" in item.value
+               for item in experiment.markdown)
     assert app.dataframe[0].value["Estimador"].tolist()[-1] == "OLS estabilizado"
     app.radio(key="evolution_horizon").set_value(48).run()
     app.selectbox(key="evolution_scenario").set_value("hipotese_Sao_Paulo")
@@ -699,6 +706,7 @@ def test_xgboost_filters_candidacies_and_exports_original_paired_metrics(monkeyp
     experiment = with_label(app.expander, "Experimento complementar · XGBoost")
     assert experiment.dataframe[0].value["n_pares"].tolist() == ["103.032"]
     assert any("pares comuns só foi publicada" in caption.value for caption in experiment.caption)
+    assert not any("nos 24 recortes" in item.value for item in experiment.markdown)
 
 
 def test_https_detail_fetches_only_requested_partition_and_checks_hash(monkeypatch, tmp_path):

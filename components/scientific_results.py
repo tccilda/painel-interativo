@@ -1,6 +1,7 @@
 """Apresentação dos resultados científicos a partir dos dados originais."""
 
 from datetime import timedelta
+import logging
 from math import isfinite
 from urllib.error import URLError
 
@@ -17,6 +18,8 @@ from services.scientific_results import (
     ISSUE_COLUMNS, NEW_YEAR_STAGE, SCENARIOS, common_issue_metrics, issue_frame,
     new_year_issue, reference_metrics, scope_rows, time_sensitivity,
 )
+
+logger = logging.getLogger(__name__)
 
 
 def _number(value, suffix):
@@ -93,20 +96,23 @@ def render_xgboost(horizon, stage, scenario, block):
         if scenario not in SCENARIOS:
             st.info("N/D. O experimento usa as hipóteses UTC e São Paulo.")
             return
-        st.write(
-            "O XGBoost teve MAE e MAPE maiores que o OLS estabilizado nos 24 recortes em pares comuns. "
-            "O OLS continua sendo o estimador selecionado da V5."
-        )
         try:
             global_metrics, comparisons, availability = versions.xgboost_tables(str(versions.root()))
-        except (OSError, KeyError, ValueError) as error:
-            st.warning(f"Métricas experimentais indisponíveis: {error}")
+        except (OSError, KeyError, ValueError):
+            logger.exception("Falha ao carregar as métricas do experimento XGBoost")
+            st.warning("Métricas experimentais indisponíveis. Consulte a equipe responsável pelo painel.")
             return
         candidates = list(dict.fromkeys([versions.XGBOOST_WINNER, *sorted(global_metrics["modelo"].unique())]))
         model = available_choice("Configuração experimental", candidates, key="xgboost_model", format_func=model_label,
                                  default=versions.XGBOOST_WINNER)
         if model == versions.XGBOOST_WINNER:
             st.badge("Selecionado na validação do experimento", color="violet")
+            st.write(
+                "A configuração selecionada do XGBoost teve MAE e MAPE maiores que o OLS estabilizado "
+                "nos 24 recortes em pares comuns. O RMSE foi maior em 23 recortes. A exceção foi a "
+                "retrospectiva de 2026 de 24 h na hipótese São Paulo, com RMSE menor para o XGBoost. "
+                "O OLS permanece como estimador selecionado da V5."
+            )
         scope = {"horizonte_h": horizon, "etapa": stage, "cenario": scenario, "modelo": model}
         rows = scope_rows(global_metrics, **scope, bloco_horas=block)
         labels = {
@@ -168,8 +174,9 @@ def render_new_year(frame, *, default_scenario, default_horizon):
             issued, detail = new_year_issue(scenario, horizon)
             observed = versions.load_scenario(str(versions.root()), scenario)
             labels = [versions.classify(row, observed.events) for row in detail.itertuples(index=False)]
-        except (OSError, ValueError, KeyError, URLError) as error:
-            st.warning(f"Emissão de Ano-Novo indisponível: {error}")
+        except (OSError, ValueError, KeyError, URLError):
+            logger.exception("Falha ao carregar a emissão de Ano-Novo")
+            st.warning("Emissão de Ano-Novo indisponível. Confira a hipótese e o horizonte selecionados.")
             return
 
         future = issue_frame(detail)
@@ -257,7 +264,7 @@ def render_version_examples(paired):
     st.write(
         "A comparação V2 × V3 é descritiva. Os agregados têm contagens compatíveis e o pareamento por emissão "
         "e alvo ainda precisa dos registros detalhados. A documentação histórica descreve padronização e "
-        "ajuste da tolerância numérica do OLS entre as versões. Em 24 h (UTC), o MAE caiu de "
+        "ajuste da tolerância numérica na passagem do OLS bruto ao estabilizado. Em 24 h (UTC), o MAE caiu de "
         "1.088,13 para 1.080,91 MWmed na validação "
         "e subiu de 1.094,37 para 1.098,97 MWmed no teste. Em 48 h (São Paulo), o OLS estabilizado "
         "teve MAE 0,47 MWmed menor que o Ridge 1 na validação e 0,25 MWmed maior no teste "

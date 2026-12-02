@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from services.data_loader import (
-    DataBundle, DataLoadError, empty_calendar, empty_observations, empty_weather,
+    DataBundle, DataLoadError, empty_observations,
 )
 
 

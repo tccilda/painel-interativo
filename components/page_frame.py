@@ -1,5 +1,7 @@
 """Contexto municipal, avisos necessários e seletores de emissão."""
 
+import logging
+
 import pandas as pd
 import streamlit as st
 
@@ -10,6 +12,8 @@ from services.data_loader import DataBundle
 from services.forecast_catalog import forecast_catalog, materialize_forecast
 from services.geography_service import geographic_status, municipal_bundle
 from services.history_service import future_observation_count
+
+logger = logging.getLogger(__name__)
 
 SPLIT_LABELS = {
     "validation_2025": "Validação 2025", "test_2025": "Teste 2025",
@@ -89,7 +93,7 @@ def page_header(title: str) -> tuple[DataBundle, SidebarSettings]:
                 st.write(f"{format_number(evidence['matched_hours'], 0)} horas de 2024 coincidem com o ONS, com diferença máxima de {evidence['max_absolute_difference_mwmed']:.2g} MWmed.")
             if audit.get("evidence_url"):
                 st.markdown(f"[Fonte oficial da comparação]({audit['evidence_url']})")
-            st.write("O alvo continua sendo o município do Rio de Janeiro. Os arquivos originais foram preservados; é necessária uma série municipal para habilitar estas análises.")
+            st.write("O leitor municipal exige uma série municipal verificada. O catálogo V1–V5 usa a carga regional ONS Sudeste/Centro-Oeste, em MWmed.")
             outside = audit.get("outside_municipality_weather_stations", [])
             if outside:
                 st.write("Estações fora do município: " + ", ".join(outside) + ". A601 pertence a Seropédica.")
@@ -100,9 +104,10 @@ def page_header(title: str) -> tuple[DataBundle, SidebarSettings]:
     if future_count:
         st.warning(f"{future_count} registros futuros foram excluídos das análises.")
     if bundle.issues:
+        for issue in bundle.issues:
+            logger.warning("Aviso ao carregar dados locais: %s", issue)
         with st.expander(f"Avisos dos dados ({len(bundle.issues)})"):
-            for issue in bundle.issues:
-                st.warning(str(issue))
+            st.warning("Alguns dados locais ficaram indisponíveis. Consulte o registro técnico da execução para identificar os arquivos afetados.")
     return bundle, settings
 
 

@@ -21,16 +21,16 @@ A pessoa responsável pelo app deve confirmar permissão para implantar a branch
 | Campo | Candidato em revisão | Depois da consolidação aprovada |
 | --- | --- | --- |
 | Repositório | `tccilda/painel-interativo` | Mesmo repositório |
-| Branch | `docs/metodologia` durante a revisão, ou `dev` após o merge do candidato | `main`, após a promoção |
+| Branch | `release/integracao-final` para o SHA revisado, ou `dev` com o SHA de integração verificado | `main`, após a promoção |
 | Entrada e ambiente | `streamlit_app.py`, Python 3.13 | Mesma entrada e versão |
 | Dados | Somente a amostra V5 incluída no checkout | Amostra V5, com acervo integral opcional |
 | Endereço | Subdomínio exclusivo de homologação | Validar disponibilidade do endereço definitivo na janela de troca |
 
-1. Registre SHA, PR, duas execuções aprovadas na matriz Windows/Ubuntu, responsável pela homologação e janela de teste. Use o checkout limpo abaixo para conferir pacote e rotas antes de implantar.
+1. Registre SHA, PR, resultados aprovados dos jobs Windows e Ubuntu para esse SHA, responsável pela homologação e janela de teste. Use o checkout limpo abaixo para conferir pacote e rotas antes de implantar. O ambiente de teste anterior usa `feat/redesign-interface` e deve ser tratado como prévia visual. [Ambiente de teste anterior](https://monitor-de-previsao-teste.streamlit.app/)
 2. No workspace `tccilda`, confirme acesso administrativo e autorização do GitHub para o Streamlit. Crie um app separado com as coordenadas acima, confira o subdomínio disponível e mantenha os ajustes de dados externos e de demonstração ausentes. A amostra versionada é suficiente para a banca. [Acesso ao GitHub pelo Streamlit](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account) · [Implantação](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy)
 3. Compare a origem exibida nos logs e o commit da branch candidata. Registre URL efetiva, commit, data, Python, conclusão dos testes abaixo e nome de quem homologou.
 4. Em sessão sem login, confirme carregamento e as três abas. No Explorador, alterne as hipóteses, 24 h e 48 h, e emita consultas de 2025 e retrospectiva 2026. Confira a identificação de 1.420 emissões em 22 meses quando descrita para toda a amostra e a contagem do recorte selecionado. Exercite a exportação de uma emissão.
-5. Em Desempenho, confira redução visível, sinal, N/D, sensibilidade e pares comuns. Valide o caso de Ano-Novo de 48 h UTC. Em Sazonalidade, confira dupla escala, datas civis distintas, calendário raro e rótulo regional. Registre erros de carregamento, renderização ou acesso no checklist.
+5. Em Desempenho, confira redução visível, sinal, N/D, sensibilidade e pares comuns. Valide o caso de Ano-Novo de 48 h UTC e alterne entre o XGBoost selecionado e as alternativas na validação. Em Sazonalidade, confira dupla escala, datas civis distintas, calendário raro e rótulo regional. Registre erros de carregamento, renderização ou acesso no checklist.
 6. Promova `dev` por PR com merge convencional após homologação do candidato, revisão do grupo e CI verde. Confirme o SHA de `main`, repita os testes essenciais e sincronize `dev` sem reescrever histórico. A aprovação técnica não encerra as pendências científicas descritas em [Pendências do grupo](PENDENCIAS_GRUPO.md). Antes de apresentar os resultados, o grupo deve aceitar a delimitação acadêmica e explicitar as pendências.
 7. Preserve a publicação ativa durante a homologação. Se houver troca de endereço, valide o acesso e o commit no novo app durante a janela acordada. Mantenha o endereço paralelo como alternativa e deixe a publicação anterior disponível até confirmar a substituição. A troca de branch ou repositório exige nova implantação. Crie um app separado para manter o anterior acessível durante a migração. [Mudança de coordenadas no Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/rename-your-app)
 
@@ -46,7 +46,7 @@ A pessoa responsável pelo app deve confirmar permissão para implantar a branch
 
 ## Previsões completas V1 e V5
 
-1. Confirme a autorização de distribuição dos arquivos derivados. A configuração atual usa acesso HTTPS aos objetos sem cabeçalho de autenticação personalizado. Se o grupo exigir acesso privado com autenticação adicional, defina essa integração antes da distribuição.
+1. Confirme a autorização de distribuição dos arquivos derivados e qualquer artefato legado. O acervo integral exige origem HTTPS e política aprovada para destinos finais, incluindo redirecionamentos. Antes de usar uma fonte com campos textuais externos em exportações para planilhas, aprove também a política para esses campos. A integração atual usa objetos HTTPS sem cabeçalho de autenticação personalizado.
 2. Disponibilize sob um mesmo prefixo HTTPS o `index.json` e as 88 partições Parquet, conforme o [inventário da integração](INTEGRACAO_VERSOES.md#hospedagem). Acrescente o `painel.zip` caso a distribuição da V1 também tenha sido autorizada. Use os nomes do índice e mantenha os CSVs grandes fora do Git.
 3. Em **Advanced settings → Secrets**, informe a URL base e o SHA-256 do índice para o pacote escolhido. Use as chaves no nível superior e deixe `ENERGY_FORECAST_DETAIL_DIR` ausente na nuvem quando o acervo estiver em HTTPS. [Configuração de segredos no Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/secrets-management)
 
@@ -59,6 +59,12 @@ Caso o destino sirva apenas a V5 integral, acrescente `ENERGY_FORECAST_DETAIL_HA
 
 4. Verifique pelo app hospedado uma emissão V5 de 24 h e uma de 48 h fora da amostra e as duas hipóteses. Se o ZIP legado estiver configurado, teste também uma emissão V1. Confira a exportação, os gráficos e os logs. O serviço busca o índice, a partição selecionada e, quando solicitado, o ZIP V1. Cada artefato remoto é confrontado com seu SHA-256.
 5. Para voltar à amostra V5, retire as duas chaves da fonte HTTPS e reinicie o app. A indisponibilidade de uma fonte remota já configurada produz aviso de erro, de forma que a amostra não pareça uma consulta integral bem-sucedida.
+
+### Atualização e cache do catálogo
+
+Mantenha cada pacote imutável. Gere o novo índice e seus SHA-256 a partir dos artefatos aprovados e publique em outro diretório ou prefixo versionado. Atualize a origem e o hash em conjunto e reinicie o processo Streamlit para invalidar caches de catálogo, arquivos e seleção. Verifique uma partição do novo índice, as métricas globais, a exportação e os logs antes de promover. Para a amostra versionada, a unidade de atualização é o checkout do commit aprovado.
+
+O app publica mensagens genéricas em caso de falha. Os detalhes ficam nos logs do processo e a configuração versionada usa `client.showErrorDetails = "none"` para exceções não tratadas. Restrinja os logs às pessoas responsáveis. Ao compartilhar evidências, registre o SHA e a categoria do erro e oculte caminhos locais, parâmetros de origem e segredos.
 
 ## Verificação em checkout limpo
 

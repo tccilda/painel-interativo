@@ -51,6 +51,11 @@ nav[aria-label="App pages"] a[aria-current="page"] {
 nav[aria-label="App pages"] a :is(span, p) { color: var(--monitor-petrol-dark); }
 nav[aria-label="App pages"] a[aria-current="page"] :is(span, p) { color: white; }
 a:focus-visible, button:focus-visible { outline: 2px solid var(--monitor-petrol); outline-offset: 2px; }
+nav[aria-label="App pages"] :is(a, button):focus-visible {
+    outline: 2px solid var(--monitor-petrol) !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--monitor-surface);
+}
 
 :is(.st-key-forecast_filters, .st-key-evolution_filters, .st-key-season_filters, .st-key-climate_filters) {
     padding: 10px 12px;
