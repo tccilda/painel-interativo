@@ -139,11 +139,12 @@ def _render_v5(controls, *, legacy_available):
     data = versions.forecast_detail(path, entry["sha256"], horizon, model, issue)
     observed = versions.load_scenario(str(versions.root()), scenario)
     t0 = pd.Timestamp(issue)
-    _render_forecast(data, observed, t0, horizon, scenario, stage, history_hours)
+    issue_context = _render_forecast(data, observed, t0, horizon, scenario, stage, history_hours)
 
     with st.expander("Detalhes metodológicos"):
         st.write(TARGET_CONTEXT)
         st.write(f"V5 · {versions.STAGES[stage]} · {horizon} h · {versions.SCENARIOS[scenario]}")
+        st.write(issue_context)
         if preview:
             st.write(preview_coverage(entries.values()))
             st.write(
@@ -194,7 +195,7 @@ def _render_forecast(data, observed, t0, horizon, scenario, stage, history_hours
     model = data["modelo"].iloc[0]
     figure = explorer_chart(frame, t0)
     st.plotly_chart(figure, width="stretch", config=PLOTLY_CONFIG)
-    _reference_comparison(future, model, t0, horizon, stage, scenario)
+    issue_context = _reference_comparison(future, model, t0, horizon, stage, scenario)
     with st.expander("Valores horários e calendário"):
         counts = pd.Series([DAY_LABELS[x[0]] for x in labels]).value_counts(sort=False)
         st.write(" · ".join(f"{kind}: {count} h" for kind, count in counts.items()))
@@ -217,6 +218,7 @@ def _render_forecast(data, observed, t0, horizon, scenario, stage, history_hours
         st.caption("Horas dos alvos no horário de São Paulo.")
         data_table(display[list(headings)].rename(columns=headings), alt="Valores horários e calendário da emissão")
         st.download_button("Exportar emissão V5", csv_bytes(export), file_name=f"v5_{horizon}h.csv", mime="text/csv")
+    return issue_context
 
 
 def _reference_comparison(future, model, t0, horizon, stage, scenario):
@@ -235,10 +237,6 @@ def _reference_comparison(future, model, t0, horizon, stage, scenario):
     with issue_column:
         data_table(pd.DataFrame(rows), alt="MAE e MAPE da emissão selecionada",
                    highlight=("Estimador", model_label(model)))
-        st.caption(
-            f"{local_time} (horário de São Paulo) · {len(common)} de {horizon} alvos em comum para o MAE · "
-            f"{common['observed_load'].ne(0).sum()} para o MAPE."
-        )
 
     global_column.markdown("**Recorte completo · OLS estabilizado**")
     try:
@@ -261,6 +259,10 @@ def _reference_comparison(future, model, t0, horizon, stage, scenario):
                 integer_columns=("Pares", "Pares MAPE"), alt="Métricas do recorte completo da V5",
                 highlight=("Estimador", model_label("ols_estabilizado")),
             )
+    return (
+        f"{local_time} (horário de São Paulo) · {len(common)} de {horizon} alvos em comum para o MAE · "
+        f"{common['observed_load'].ne(0).sum()} para o MAPE."
+    )
 
 
 def _filter(frame, horizon, stage, scenario):

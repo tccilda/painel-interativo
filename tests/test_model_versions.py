@@ -254,7 +254,10 @@ def test_issue_comparison_uses_common_targets_and_excludes_zero_only_from_mape(m
     monkeypatch.setattr(versions, "forecast_detail", detail_with_gaps)
     page = AppTest.from_file(ROOT / "streamlit_app.py", default_timeout=60).run()
     assert not page.exception and not page.warning
-    assert any("23 de 24 alvos em comum para o MAE · 22 para o MAPE" in x.value for x in page.caption)
+    note = "23 de 24 alvos em comum para o MAE · 22 para o MAPE"
+    assert not any("alvos em comum para o MAE" in item.value for item in page.caption)
+    details = with_label(page.expander, "Detalhes metodológicos")
+    assert any(note in item.value for item in details.markdown)
     metrics = page.dataframe[0].value
     assert metrics["MAE (MWmed)"].tolist() == ["1.749,13", "1.921,74", "1.830,43"]
     assert metrics["MAPE (%)"].tolist() == ["0,03", "0,50", "0,25"]
