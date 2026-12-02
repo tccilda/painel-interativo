@@ -63,7 +63,7 @@ def with_label(widgets, label):
 
 def assert_fixed(page, label, value):
     assert all(widget.label != label for widget in page.selectbox)
-    assert any(item.value == f"{label} · {value}" for item in page.caption)
+    assert any(item.value == f"**{label}**  \n{value}" for item in page.caption)
 
 
 def select_estimator(app, model):
@@ -257,7 +257,10 @@ def test_issue_comparison_uses_common_targets_and_excludes_zero_only_from_mape(m
     monkeypatch.setattr(versions, "forecast_detail", detail_with_gaps)
     page = AppTest.from_file(ROOT / "streamlit_app.py", default_timeout=60).run()
     assert not page.exception and not page.warning
-    assert any("23 de 24 alvos em comum para o MAE · 22 para o MAPE" in x.value for x in page.caption)
+    note = "23 de 24 alvos em comum para o MAE · 22 para o MAPE"
+    assert not any("alvos em comum para o MAE" in item.value for item in page.caption)
+    details = with_label(page.expander, "Detalhes metodológicos")
+    assert any(note in item.value for item in details.markdown)
     metrics = page.dataframe[0].value
     assert metrics["MAE (MWmed)"].tolist() == ["1.749,13", "1.921,74", "1.830,43"]
     assert metrics["MAPE (%)"].tolist() == ["0,03", "0,50", "0,25"]
@@ -310,9 +313,12 @@ def test_direct_retrospective_then_switches_stage_scenario_and_horizon(monkeypat
         page.radio(key="v5_explorer_horizon").set_value(horizon).run()
         assert not page.exception and not page.warning
         assert hourly_values(page)["Passo"].tolist() == [str(step) for step in range(1, horizon + 1)]
+        context = f"V5 · {versions.STAGES[stage]} · {horizon} h · {versions.SCENARIOS[scenario]}"
+        details = with_label(page.expander, "Detalhes metodológicos")
+        assert any(item.value == context for item in details.markdown)
+        assert not any(item.value.startswith(f"V5 · {versions.REGION} ·") for item in page.caption)
         if stage == "retrospectiva_2026":
             assert_fixed(page, "Hora da emissão (horário de São Paulo)", "00:00")
-            assert any(f"Retrospectiva 2026 · {horizon} h · {versions.SCENARIOS[scenario]}" in x.value for x in page.caption)
 
 
 def test_v5_explorer_updates_month_date_and_model_in_the_same_session(monkeypatch, tmp_path):

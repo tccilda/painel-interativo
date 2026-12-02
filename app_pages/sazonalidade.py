@@ -31,7 +31,7 @@ def _date_range(label, default_start, first, last, key):
     return st.date_input(label, value=(default_start, last), min_value=first, max_value=last, format="DD/MM/YYYY", key=key)
 
 
-def _render_profiles(context=None) -> None:
+def _render_profiles(context=None, *, controls=None) -> None:
     bundle, settings = context or page_header("Sazonalidade, Clima e Calendário")
     observations = region_history(bundle.observations, settings.region, unit=settings.unit)
     if observations.empty:
@@ -43,7 +43,9 @@ def _render_profiles(context=None) -> None:
         st.info("Nenhuma observação disponível entre 2024 e 2026.")
         return
     dates = observations["timestamp"].dt.tz_convert(settings.timezone).dt.date
-    controls = st.columns([1.3, 1])
+    if controls is None:
+        with st.container(key="season_filters"):
+            controls = st.columns([1.3, 1])
     with controls[0]:
         first, last = dates.min(), dates.max()
         period = _date_range("Período da análise", first, first, last,
@@ -60,21 +62,11 @@ def _render_profiles(context=None) -> None:
     if history.empty:
         st.info("Nenhuma observação no período selecionado.")
         return
-    st.subheader("Sazonalidade")
-    left, right = st.columns(2)
-    with left:
-        st.plotly_chart(daily_pattern_chart(history, settings.timezone, unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
-    with right:
-        st.plotly_chart(weekly_pattern_chart(history, settings.timezone, unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
-    month_column, year_column = st.columns(2)
-    with month_column:
-        st.plotly_chart(monthly_chart(monthly_profile(history, settings.timezone), unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
-    with year_column:
-        st.plotly_chart(annual_chart(annual_profile(history, settings.timezone), unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
     st.subheader("Carga × Temperatura")
     climate_dates = history["timestamp"].dt.tz_convert(settings.timezone).dt.date
     first, last = climate_dates.min(), climate_dates.max()
-    climate_controls = st.columns([1.3, 1])
+    with st.container(key="climate_filters"):
+        climate_controls = st.columns([1.3, 1])
     history_key = period_key if settings.mode == "v5" else f"{period_key}_{selected_years}"
     with climate_controls[0]:
         climate_period = _date_range("Intervalo climático", max(first, last - timedelta(days=29)),
@@ -86,15 +78,13 @@ def _render_profiles(context=None) -> None:
             format_func=lambda value: {"daily": "Diária", "weekly": "Semanal", "hourly": "Horária"}[value],
             key=f"climate_resolution_{settings.mode}",
         )
+    matched = pd.DataFrame()
     if len(climate_period) == 2:
         climate_history = filter_history(history, climate_period[0], climate_period[1], settings.timezone)
         matched = join_weather(climate_history, bundle.weather, settings.region, station=settings.station, timezone=settings.timezone)
         if matched.empty:
             st.info("Sem temperatura observada correspondente ao intervalo.")
         else:
-            scatter = temperature_scatter(matched, unit=settings.unit, timezone=settings.timezone)
-            scatter.update_layout(title_text=None, margin={"t": 20})
-            st.plotly_chart(scatter, width="stretch", config=PLOTLY_CONFIG)
             temporal = matched
             if frequency == "hourly" and (matched["timestamp"].max().value - matched["timestamp"].min().value) > 168 * 3_600_000_000_000:
                 boundary = pd.Timestamp(matched["timestamp"].max().value - 168 * 3_600_000_000_000, tz="UTC")
@@ -103,6 +93,20 @@ def _render_profiles(context=None) -> None:
             st.plotly_chart(load_temperature_chart(aggregated, unit=settings.unit, timezone=settings.timezone, frequency=frequency), width="stretch", config=PLOTLY_CONFIG)
     else:
         st.info("Selecione as duas datas do intervalo climático.")
+
+    st.subheader("Sazonalidade")
+    with st.container(key="profile_grid"):
+        hour_column, week_column, month_column = st.columns([1, 1, 1.25])
+    hour_column.plotly_chart(daily_pattern_chart(history, settings.timezone, unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
+    week_column.plotly_chart(weekly_pattern_chart(history, settings.timezone, unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
+    month_column.plotly_chart(monthly_chart(monthly_profile(history, settings.timezone), unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
+    with st.container(key="climate_grid"):
+        year_column, scatter_column = st.columns([1, 1.4]) if not matched.empty else (st.container(), None)
+    year_column.plotly_chart(annual_chart(annual_profile(history, settings.timezone), unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
+    if scatter_column is not None:
+        scatter_column.plotly_chart(temperature_scatter(matched, unit=settings.unit, timezone=settings.timezone),
+                                    width="stretch", config=PLOTLY_CONFIG)
+
     st.subheader("Carga por tipo de dia")
     hours = calendar_observations(history, bundle.calendar, settings.region, settings.timezone)
     if bundle.calendar.empty or hours.empty or hours["day_type"].eq("nao_informado").all():
@@ -110,7 +114,7 @@ def _render_profiles(context=None) -> None:
     else:
         coverage = calendar_coverage(hours)
         categories = coverage.index.tolist()
-        selected = st.multiselect(
+        selected = st.container(key="calendar_filters").multiselect(
             "Categorias de calendário", categories, default=categories,
             format_func=lambda pair: DAY_LABELS[pair[0]] if pair[1] == "nenhum" else f"{DAY_LABELS[pair[0]]} · {scope_label(pair[1])}",
             key=f"calendar_categories_{history_key}", placeholder="Selecione as categorias", wrap=True,
@@ -120,10 +124,12 @@ def _render_profiles(context=None) -> None:
         hour_keys = pd.MultiIndex.from_frame(hours[["day_type", "holiday_scope"]])
         selected_hours = hours.loc[hour_keys.isin(shown.index)]
         profile = calendar_hourly_profile(hours.loc[hour_keys.isin(eligible.index)])
+        with st.container(key="calendar_grid"):
+            profile_column, coverage_column = st.columns([.65, .35])
         if profile.empty:
-            st.info("Nenhuma categoria selecionada atende ao critério de cinco datas civis observadas.")
+            profile_column.info("Nenhuma categoria selecionada atende ao critério de cinco datas civis observadas.")
         else:
-            st.plotly_chart(calendar_profile_chart(profile, unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
+            profile_column.plotly_chart(calendar_profile_chart(profile, unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
 
         total = int(coverage["observed_hours"].sum())
         if not shown.empty:
@@ -134,9 +140,10 @@ def _render_profiles(context=None) -> None:
             counts["Tamanho da amostra"] = counts["civil_dates"].map(
                 lambda dates: "Rara · menos de 5 datas" if dates < 5 else "5 datas ou mais"
             )
-            data_table(counts.rename(columns={"day_type": "Calendário", "holiday_scope": "Âmbito",
-                                             "observed_hours": "Horas", "civil_dates": "Datas civis distintas"}),
-                       alt="Horas observadas, datas civis e cobertura por categoria do calendário")
+            with coverage_column:
+                data_table(counts.rename(columns={"day_type": "Calendário", "holiday_scope": "Âmbito",
+                                                 "observed_hours": "Horas", "civil_dates": "Datas civis distintas"}),
+                           alt="Horas observadas, datas civis e cobertura por categoria do calendário")
         with st.expander("Amostra do calendário"):
             expected = pd.date_range(pd.Timestamp(period[0]).tz_localize(settings.timezone),
                                      pd.Timestamp(period[1] + timedelta(days=1)).tz_localize(settings.timezone),
