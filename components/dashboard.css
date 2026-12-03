@@ -1,0 +1,153 @@
+:root {
+    --monitor-petrol: #0B5363;
+    --monitor-petrol-dark: #084553;
+    --monitor-bg: #F5F7FA;
+    --monitor-surface: #FFFFFF;
+    --monitor-border: #D8E1EB;
+    --monitor-text: #142338;
+    --monitor-muted: #64748B;
+    --monitor-teal: #159C9C;
+    --monitor-lavender: #A47AC3;
+    --monitor-amber: #E5AF59;
+    --monitor-blue: #78A6D4;
+    --monitor-radius: 10px;
+}
+
+[data-testid="stMainBlockContainer"] {
+    max-width: 2500px;
+    padding: 64px 28px 28px;
+    font-variant-numeric: tabular-nums;
+}
+
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"] { gap: 12px; }
+[data-testid="stMainBlockContainer"] :is(h1, h2, h3, h4, h5) {
+    color: var(--monitor-petrol-dark);
+    letter-spacing: -.02em;
+    line-height: 1.2;
+    padding: 0;
+}
+[data-testid="stMainBlockContainer"] h2 { margin: 0 0 16px; }
+[data-testid="stMainBlockContainer"] :is(h3, h4, h5) { margin: 12px 0; }
+[data-testid="stCaptionContainer"] { opacity: 1; }
+[data-testid="stCaptionContainer"] p { color: var(--monitor-muted); }
+
+/* The top navigation keeps Streamlit's links, active state and keyboard behavior. */
+[data-testid="stHeader"] {
+    background: var(--monitor-bg);
+    border-bottom: 1px solid var(--monitor-border);
+}
+nav[aria-label="App pages"] { margin-inline-start: 14px; }
+nav[aria-label="App pages"] a {
+    color: var(--monitor-petrol-dark);
+    border-radius: 8px 8px 3px 3px;
+    padding: 6px 16px;
+    font-weight: 650;
+}
+nav[aria-label="App pages"] a:hover { background: #E7EEF3; }
+nav[aria-label="App pages"] a[aria-current="page"] {
+    color: white;
+    background: var(--monitor-petrol);
+}
+nav[aria-label="App pages"] a :is(span, p) { color: var(--monitor-petrol-dark); }
+nav[aria-label="App pages"] a[aria-current="page"] :is(span, p) { color: white; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--monitor-petrol); outline-offset: 2px; }
+nav[aria-label="App pages"] :is(a, button):focus-visible {
+    outline: 2px solid var(--monitor-petrol) !important;
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--monitor-surface);
+}
+
+:is(.st-key-forecast_filters, .st-key-evolution_filters, .st-key-season_filters, .st-key-climate_filters) {
+    padding: 10px 12px;
+    background: var(--monitor-surface);
+    border: 1px solid var(--monitor-border);
+    border-radius: var(--monitor-radius);
+}
+
+[data-testid="stWidgetLabel"] p { font-size: 13px; font-weight: 600; color: var(--monitor-petrol-dark); }
+:is(.st-key-forecast_filters, .st-key-evolution_filters) [data-testid="stCaptionContainer"] p {
+    margin: 0 0 4px;
+    font-size: 13px;
+    color: var(--monitor-text);
+}
+:is(.st-key-forecast_filters, .st-key-evolution_filters) [data-testid="stCaptionContainer"] strong {
+    display: inline-block;
+    margin-bottom: 4px;
+    color: var(--monitor-petrol-dark);
+    font-weight: 600;
+}
+
+/* App-owned keys scope wrapping. Keep Streamlit's native widget widths and focus. */
+:is(.st-key-forecast_filters, .st-key-evolution_filters, .st-key-season_filters)
+    [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { min-width: 0; }
+[class*="st-key-monitor_kpi_"] {
+    --kpi-accent: var(--monitor-teal);
+    --kpi-surface: #EAF6F5;
+    min-height: 88px;
+    padding: 12px 16px;
+    border: 1px solid var(--monitor-border);
+    border-top: 3px solid var(--kpi-accent);
+    border-radius: var(--monitor-radius);
+    background: var(--kpi-surface);
+}
+[class*="st-key-monitor_kpi_lavender_"] { --kpi-accent: var(--monitor-lavender); --kpi-surface: #F4EFF9; }
+[class*="st-key-monitor_kpi_amber_"] { --kpi-accent: var(--monitor-amber); --kpi-surface: #FCF6EC; }
+[class*="st-key-monitor_kpi_blue_"] { --kpi-accent: var(--monitor-blue); --kpi-surface: #EEF4FA; }
+.st-key-performance_cards [class*="st-key-monitor_kpi_"] { min-height: 150px; }
+[data-testid="stMainBlockContainer"] [data-testid="stVerticalBlock"][class*="st-key-monitor_kpi_"] { gap: 5px; }
+.st-key-performance_cards [class*="st-key-monitor_kpi_"] > :last-child { margin-top: auto; }
+[data-testid="stMetricLabel"] p { color: var(--monitor-petrol-dark); font-weight: 650; }
+[data-testid="stMetricValue"] { font-size: clamp(21px, 1.7vw, 32px); font-weight: 700; color: var(--monitor-text); }
+[data-testid="stMetricValue"] strong { font-size: .55em; font-weight: 600; }
+[data-testid="stMetricLabel"] p, [data-testid="stMetricValue"] p {
+    white-space: normal;
+    text-overflow: clip;
+    overflow: visible;
+}
+[data-testid="stMetricDelta"] p { font-size: 13px; font-weight: 600; }
+
+[data-testid="stPlotlyChart"] {
+    background: var(--monitor-surface);
+    box-shadow: inset 0 0 0 1px var(--monitor-border);
+    border-radius: var(--monitor-radius);
+}
+[data-testid="stDataFrame"] { font-variant-numeric: tabular-nums; }
+.st-key-calendar_filters [data-tag] {
+    background: #EAF2F6;
+    color: var(--monitor-petrol-dark);
+    border: 1px solid var(--monitor-border);
+    height: 22px;
+    font-size: 11px;
+}
+.st-key-calendar_filters [data-tag] :is(span, button) { color: inherit; }
+
+@media (max-width: 1450px) {
+    .st-key-forecast_filters [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex: 1 1 17%;
+    }
+    .st-key-evolution_filters [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] {
+        flex: 1 1 20%;
+    }
+}
+
+@media (max-width: 800px) {
+    [data-testid="stMainBlockContainer"] { padding: 76px 16px 20px; }
+    nav[aria-label="App pages"] a { padding: 6px 9px; }
+    :is(.st-key-forecast_filters, .st-key-evolution_filters, .st-key-season_filters, .st-key-climate_filters,
+        .st-key-forecast_cards, .st-key-performance_cards, .st-key-profile_grid)
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex: 1 1 43%; min-width: 0; }
+    :is(.st-key-version_comparison, .st-key-reference_tables, .st-key-calendar_grid, .st-key-climate_grid)
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex: 1 1 100%; min-width: 0; }
+}
+
+@media (max-width: 430px) {
+    [data-testid="stMainBlockContainer"] { padding-inline: 12px; }
+    [data-testid="stMainBlockContainer"] h2 { font-size: 23px; }
+    :is(.st-key-profile_grid, .st-key-performance_cards)
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex-basis: 100%; }
+    :is(.st-key-season_filters, .st-key-climate_filters)
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has([data-testid="stDateInput"]) {
+        flex-basis: 100%;
+    }
+    [class*="st-key-monitor_kpi_"] { padding: 10px; }
+}

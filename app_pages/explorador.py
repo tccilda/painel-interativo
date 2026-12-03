@@ -1,6 +1,7 @@
 """Explorador compacto: uma emissão, quatro indicadores e quatro curvas."""
 
 from dataclasses import replace
+import logging
 
 import pandas as pd
 import streamlit as st
@@ -12,6 +13,8 @@ from components.tables import data_table
 from services.analysis_service import calendar_for_targets, explorer_frame, temperature_at_issue
 from services.forecast_service import export_forecast_csv, forecast_summary, prepare_evaluation
 from services.metrics_service import calculate_metrics
+
+logger = logging.getLogger(__name__)
 
 
 def render() -> None:
@@ -33,6 +36,7 @@ def _render_legacy(context=None, catalog=None) -> None:
         split = st.selectbox(
             "Conjunto", splits or ["unspecified"], format_func=lambda value: "Retrospectiva 2026" if settings.mode == "v1" and value == "forecast_2026" else SPLIT_LABELS[value],
             disabled=not splits, key=f"explorer_split_{settings.mode}",
+            placeholder="Selecione uma opção",
         )
     subset = candidates.loc[candidates["dataset_split"] == split]
     available_horizons = [value for value in (24, 48) if value in set(subset["horizon_hours"])]
@@ -43,11 +47,11 @@ def _render_legacy(context=None, catalog=None) -> None:
         )
     settings = replace(settings, horizon_hours=horizon)
     with controls[2]:
-        history_hours = st.selectbox("Histórico anterior", [48, 72, 120, 168], index=1, format_func=lambda value: f"{value} h")
+        history_hours = st.selectbox("Histórico anterior", [48, 72, 120, 168], index=1, format_func=lambda value: f"{value} h", placeholder="Selecione uma opção")
     available = subset.loc[subset["horizon_hours"] == horizon]
     models = sorted(set(zip(available["model_name"], available["model_version"])))
     if len(models) > 1:
-        model = st.selectbox("Modelo / versão", models, format_func=lambda value: f"{value[0]} · {value[1]}")
+        model = st.selectbox("Modelo / versão", models, format_func=lambda value: f"{value[0]} · {value[1]}", placeholder="Selecione uma opção")
         available = available.loc[(available["model_name"] == model[0]) & (available["model_version"] == model[1])]
     forecast = forecast_picker(bundle, settings, "explorer_run", candidates=available)
     if forecast is None:
@@ -56,8 +60,9 @@ def _render_legacy(context=None, catalog=None) -> None:
     aligned = prepare_evaluation(forecast, bundle.observations)
     try:
         metrics = calculate_metrics(aligned)
-    except ValueError as exc:
-        st.error(f"Erro indisponível: {exc}")
+    except ValueError:
+        logger.exception("Falha ao avaliar a emissão selecionada no leitor local")
+        st.error("Indicadores indisponíveis para esta emissão. Confira a seleção e os dados locais.")
         metrics = {"mae": None, "n_pairs": 0}
     temperature = temperature_at_issue(bundle.weather, forecast.issued_at, forecast.region, station=settings.station)
     calendar = calendar_for_targets(forecast, bundle.calendar)

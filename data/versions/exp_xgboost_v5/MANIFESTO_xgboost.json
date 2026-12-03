@@ -1,0 +1,1019 @@
+{
+  "alvo_id": "ONS_SECO_piloto",
+  "unidade": "MWmed",
+  "versao": "exp_xgboost_v5",
+  "escopo_avaliacao": "retrospectiva_nao_cego",
+  "versao_esquema": "1.0.0",
+  "arquivos": {
+    "metricas_globais_xgboost.csv": {
+      "sha256": "34b0c0489fe8628f6fb7d687852d29693c21a05b347ec8d1c59795caea731e54",
+      "bytes": 15989,
+      "linhas": 64
+    },
+    "metricas_por_passo_xgboost.csv": {
+      "sha256": "dc9e37ee4e084ca7b00f805136ab59ff833da63efd1c42f33343c9b25e02bdfa",
+      "bytes": 254868,
+      "linhas": 1152
+    },
+    "metricas_por_hora_xgboost.csv": {
+      "sha256": "5f748546b6cc099b183cf6c93e1ae6971011d02565ae74c91ed6a4910cfc81fa",
+      "bytes": 364703,
+      "linhas": 1536
+    },
+    "metricas_por_mes_xgboost.csv": {
+      "sha256": "b7ce78920f51d719d1192fc257c46bf9b638378165916239594174c6209e8a57",
+      "bytes": 100342,
+      "linhas": 416
+    },
+    "comparacao_xgboost_regressoes_pares_comuns.csv": {
+      "sha256": "7d55710cca7ef55ba90ba7f9c254026b368af6c27f8024c4431511c3a4d3bf2b",
+      "bytes": 45042,
+      "linhas": 118
+    },
+    "disponibilidade_metricas.csv": {
+      "sha256": "3e683640ce3fb51c74cdfc7236a755e99a73349ab29bc0249469642aa0cf95f0",
+      "bytes": 87822,
+      "linhas": 260
+    },
+    "serie_horaria_auditada_v5.csv": {
+      "sha256": "b352dea7c44d859ae16a90822f066af6b2982d532dadccd21f6035b20752cc6b",
+      "bytes": 11240486,
+      "linhas": 49674
+    },
+    "eventos_calendario_v5.csv": {
+      "sha256": "bfed563d44b257ef425aa590d53cc7e2eb8408878fe650ae7f92e667b34c8c1b",
+      "bytes": 94956,
+      "linhas": 136
+    },
+    "eventos_pendentes_v5.csv": {
+      "sha256": "1f925b85135077841675d574320801d7e14800993301ac9ceea3b58c4d480499",
+      "bytes": 1981,
+      "linhas": 3
+    },
+    "DICIONARIO_DADOS_xgboost.md": {
+      "sha256": "bf51251152bf9cc244855887739db976d753b7f458a0ea1ce0a59adc63222ea5",
+      "bytes": 2844
+    },
+    "INSTRUCOES_PAINEL_xgboost.md": {
+      "sha256": "f15f76ee64df38b74713f8e38a59ac26eb9326a71c1c33138e333b6f2389d37c",
+      "bytes": 1265
+    },
+    "previsoes_24h_xgboost.csv": {
+      "sha256": "734d71a9492c95896cfcbf2141c8ce5be3660e78a1cc3d37bb734452bb17c72b",
+      "bytes": 549858420,
+      "linhas": 1793664
+    },
+    "previsoes_48h_xgboost.csv": {
+      "sha256": "eeaf62161350cad4a252e4d97809d3c890b4395f5a40e2c27ca7bf2c15224d3d",
+      "bytes": 1099895405,
+      "linhas": 3587328
+    }
+  },
+  "entradas_sha256": {
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/Validacao_metropolitana/02_medicoes/calendario_v5/eventos_auditados_v5.csv": "9c1d0e9cf1aa45d67b99fcd1d20cc424fa764c1d39f4c0efcd4db2288cd11a38",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/Validacao_metropolitana/02_medicoes/calendario_v5/eventos_pendentes_v5.csv": "1f925b85135077841675d574320801d7e14800993301ac9ceea3b58c4d480499",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/curva_carga/CURVA_CARGA_2024.csv": "0c7e02591887591ec0a1e758eeb744dcd24c69e91c09e032ce7772838676cc32",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/curva_carga/CURVA_CARGA_2025.csv": "69a3d2560bf111e46d1fa356ee4be7c917ca89bf53ae16ab1af9f9e7477ff4c4",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/curva_carga/CURVA_CARGA_2026.csv": "30dd8ff9417d75e30c85eac14027f12d3b08e222d85f183c2592c0a3e04ad743",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/INMET_dados_historicos/2024/INMET_SE_RJ_A621_RIO DE JANEIRO - VILA MILITAR_01-01-2024_A_31-12-2024.CSV": "fb15bbbfb45571af8b88e020b42155f253297fa0403b601ea6d904a959c2567b",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/INMET_dados_historicos/2025/INMET_SE_RJ_A621_RIO DE JANEIRO - VILA MILITAR_01-01-2025_A_31-12-2025.CSV": "54fcb5cc86cb6f0a25d52052aa062bbc4508225d699bc9d455b65f0afa63bcca",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/INMET_dados_historicos/2026/INMET_SE_RJ_A621_RIO DE JANEIRO - VILA MILITAR_01-01-2026_A_31-10-2026.CSV": "ace736a235e894848c58de83c50ce644692d29935b597d2815b3e8c1b4ee053c",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/INMET_dados_historicos/2024/INMET_SE_RJ_A601_SEROPEDICA-ECOLOGIA AGRICOLA_01-01-2024_A_31-12-2024.CSV": "53b5b794bbb0782edc865b515143e29c06af94db52f28afa9e0458b567c5e243",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/INMET_dados_historicos/2025/INMET_SE_RJ_A601_SEROPEDICA-ECOLOGIA AGRICOLA_01-01-2025_A_31-12-2025.CSV": "5cd90ab5624b861e3c7c73a552b6cbdf7d727c57434806629374452905529a17",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/EDA/datasets/INMET_dados_historicos/2026/INMET_SE_RJ_A601_SEROPEDICA-ECOLOGIA AGRICOLA_01-01-2026_A_31-10-2026.CSV": "8294ff44ffad568db99efda3fd9da49dda529fa72be6cf8614f87ff6f695f63a",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/modelo_24h_2024_2026_v5.ipynb": "4da0cd6b37cc65f8f9ece8d14c86ff2afeadd255daa72a9a6df2ca1332e13089",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/modelo_48h_2024_2026_v5.ipynb": "13a4ac1125154b5e5d90b78906e3d682941d2d00f2d3b4dbff024c64fad5ab25",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/previsoes_24h_v5.csv": "528d8a52273d526914897204d3762a11ce40c65878accbd9826188166387300b",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/previsoes_48h_v5.csv": "53c3354c042621e02fb8415e8d568a4d4c1d90d86b53f41f24525e7ff43354c8",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/serie_horaria_auditada_v5.csv": "b352dea7c44d859ae16a90822f066af6b2982d532dadccd21f6035b20752cc6b",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/eventos_calendario_v5.csv": "bfed563d44b257ef425aa590d53cc7e2eb8408878fe650ae7f92e667b34c8c1b",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/eventos_pendentes_v5.csv": "1f925b85135077841675d574320801d7e14800993301ac9ceea3b58c4d480499",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/metricas_globais_v5.csv": "5d630b1eb3e88b457eb6702f36a91c3d329db070a695ee3e436b09cd870c861c",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/metricas_por_passo_v5.csv": "263086f96cfcf5248c6ae5d0eca2a4b95027faffa7a06093d90f7c4375cc9aff",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/metricas_por_hora_v5.csv": "9933ec504f3ae04ed3e213e6d40be0bdc28d51075502af4a1c1d6374d375eef8",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/metricas_por_mes_v5.csv": "66e8a92390a183a0b5cc7bd3dcd728c1a39b343f14f73953dd7a224804dd783c",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/comparacao_v4_v5_pares_comuns.csv": "080bfbfe6907679caa4ad49e8e529eb34a0dfc67a80bbb4557a9a7e5d92a7f4a",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/MANIFESTO_v5.json": "d4bb3dc1a35de61caab702e18f49f7b58c53a807b97f4483807dda55b556c8a9",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/DICIONARIO_DADOS_v5.md": "b595d4592e74eda04ebe337b24205237b8879c33222502d10c22fb3314f96499",
+    "/home/versailles/Documents/Obsidian Vaults/TCC - Desenvolvimento/Desenvolvimento/entrega_painel_v5/INSTRUCOES_PAINEL_v5.md": "72391f92631112dc49f46b018011a177d0ae0bf4f9a0a1bc507f9e166562572b",
+    "/home/versailles/Documents/Obsidian Vaults/Auditoria - TCC/reports/05-reproducao/montar_pacote_v5.py": "1170f614df3a336d1b4a46e682113d89499d73393465ddb07776078bbd03efb2",
+    "/home/versailles/Documents/Obsidian Vaults/Auditoria - TCC/reports/05-reproducao/executar_v5.py": "a85a020d261a39a3678a4a83a602dfad430d1396976957d46d946199c0d106ee",
+    "/home/versailles/Documents/Obsidian Vaults/Auditoria - TCC/reports/disponibilidade_metricas.csv": "b378f62b8ec543db71d7b35ddd6a73945078705d9c91b0f2c8833fa1625e1295",
+    "/home/versailles/Documents/Obsidian Vaults/Auditoria - TCC/candidates/experimento_xgboost_v5/METODO_EXPERIMENTO.md": "e47d5a10126fa614227b020664de08293f8f9632c7ca2e846f84b35400b6d465",
+    "/home/versailles/Documents/Obsidian Vaults/Auditoria - TCC/reports/02-literatura/VALIDACAO_LITERATURA_XGBOOST_V5.md": "95ce92710325a6b9357803fa6ac9d505afcebdc4c98d1cf84867037ede6d3896",
+    "/home/versailles/Documents/Obsidian Vaults/Auditoria - TCC/reports/03-dados-eda/AUDITORIA_DADOS_XGBOOST_V5.md": "844561810631b854b0b3e5a8a47823cef52e1f7f39157e2a1d9aa1b7a1d069fc"
+  },
+  "scripts_e_execucao_sha256": {
+    "executar_xgboost.py": "348f3591a90f563ef503af30a9b06430bfb0c1167a69568401311badceff4ea5",
+    "continuar_grade.py": "f430b9b80934c4dc5dfcbbbd19925f6a6b97f5c4d054d3cc455acbcc3c18d0cf",
+    "empacotar_xgboost.py": "53fda45cb6307995bffdcde65fd9b760b47edbd9cc115ca6a93efec7b10d8580",
+    "relatar_xgboost.py": "8c284971fef7b702cb1752ca2d22b37a22100f4f210448f15121490bc7ee6e00",
+    "REPRODUCAO.md": "e3367ee4f49b5f66665fc6612efa098854dc29c8cc601aa7622506b47d0937a4",
+    "acompanhar_grade.sh": "5e132bb271d5bcc723d7f7dacaac6d4f883832a70df59d55e432dc20af2beece",
+    "piloto.log": "9af21d2042a0fac83badb85daa27267c08adad6fd787fefb41d2e8674e6b32b5",
+    "grade.log": "e2971b4f96c28ed9e421b8b0dc2a66335e12e534b3568869c80fb1216a6987b8",
+    "DICIONARIO_DADOS_xgboost.md": "bf51251152bf9cc244855887739db976d753b7f458a0ea1ce0a59adc63222ea5",
+    "INSTRUCOES_PAINEL_xgboost.md": "f15f76ee64df38b74713f8e38a59ac26eb9326a71c1c33138e333b6f2389d37c",
+    "execucao/piloto.json": "bc0a6dd43d1c5bf8bb936c2a7a14ff9f1a380a8fb5630bf108bc44b7e741de5f",
+    "execucao/escolhas_congeladas.json": "5a24c89d8b0643198e2bea2a57604fa368553f6031d1699e9363d459e01bc5d5",
+    "execucao/ajustes.json": "83cc1c64eb927f681a3669d61e0d49c6ae5dfffe8fe7431e71c6130011749244",
+    "execucao/24__hipotese_Sao_Paulo__retrospectiva_2026__xgboost_d6_lr003_n300.npz": "14acd707dcc10a22010b644581c4ba121c647d5269da180469bb0bd016816d8e",
+    "execucao/24__hipotese_Sao_Paulo__teste_2025__xgboost_d6_lr003_n300.npz": "eac88485c6750dc615f657979a7b0512a9f990f65f542f1ff92809b62a050115",
+    "execucao/24__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d4_lr003_n300.npz": "d958d54aaa9c99298a5aa224381a7696cd784fcc4ad7f099755f1d97678d7190",
+    "execucao/24__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d4_lr005_n200.npz": "6fa885e84e66d8950fcf01b8de82258966fb70efebc3445dd03c1ce89ccc7284",
+    "execucao/24__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d4_lr005_n400.npz": "4f2b8b60ae294ed1785483aff19a15c69c99d6a3e8f42aa26fe82b22a6ebf012",
+    "execucao/24__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d6_lr003_n300.npz": "7e5c8d9215def496f8682c269869bd6ae708c6635c2421650471f2f18ba8b969",
+    "execucao/24__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d6_lr005_n200.npz": "fe8460c59ac870b74580e98fefedc1081844002f1dbb990b6b6db507056d9ffe",
+    "execucao/24__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d6_lr005_n400.npz": "70ee0a8fed5f9a6c76fc23b3b1ce8e20519b3cbdfa1b322d9a3f29845bfbc9cf",
+    "execucao/24__hipotese_UTC__retrospectiva_2026__xgboost_d6_lr003_n300.npz": "12bd0343220b9f9d9c086ace79104417dd6ebcff0de91d1f2db74ebc7fb4a098",
+    "execucao/24__hipotese_UTC__teste_2025__xgboost_d6_lr003_n300.npz": "dc6c4cddc71c6a5a1a57b30b6f40aa44d033738687578c598434fc1eb8ae5e65",
+    "execucao/24__hipotese_UTC__validacao_1s2025__xgboost_d4_lr003_n300.npz": "0e0215659710568a71b755ead8e9836c11f2975395509015d173ae531af115ba",
+    "execucao/24__hipotese_UTC__validacao_1s2025__xgboost_d4_lr005_n200.npz": "626a450451ec4b691bd8d8339a6e6c689344a707c02864ba0a639795bf95bde8",
+    "execucao/24__hipotese_UTC__validacao_1s2025__xgboost_d4_lr005_n400.npz": "962028f30685db4533049f6cdbef07852a3358292b483ec4516bb75f19fc4eec",
+    "execucao/24__hipotese_UTC__validacao_1s2025__xgboost_d6_lr003_n300.npz": "3e5811454a2ed5c5bb0e5fe95bd4c4a6ca81c3157cc1267b67da1900d178b54c",
+    "execucao/24__hipotese_UTC__validacao_1s2025__xgboost_d6_lr005_n200.npz": "0852787f0941d18e45ed386c039888d6b8d257a00221f2829b4a2547eeeba79e",
+    "execucao/24__hipotese_UTC__validacao_1s2025__xgboost_d6_lr005_n400.npz": "be4aee5bfe2aac367be508af1269c6f30afb8a028e1cb74ac6f79f0c4a7e314a",
+    "execucao/48__hipotese_Sao_Paulo__retrospectiva_2026__xgboost_d6_lr003_n300.npz": "25e1455901be98b6e5646093df6173e092a407f446e31b8940d1433c48e11b4e",
+    "execucao/48__hipotese_Sao_Paulo__teste_2025__xgboost_d6_lr003_n300.npz": "40640ff9872e81dffbe18431ec3a91271f2be03479c4e4fc774f6c28e59e7c3c",
+    "execucao/48__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d4_lr003_n300.npz": "a2d2f89d38b141eb9e25079982eef5fa3e9ce3bcdb67ec5d127ab9b18b544d78",
+    "execucao/48__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d4_lr005_n200.npz": "8fa71f2e00af99a16aed1988a630467f045aaf99c8da9ca55a2705f71fb5d33e",
+    "execucao/48__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d4_lr005_n400.npz": "07ea2d2a0e7c3ccc981c935cda6319a6487676cf4aa7c171dc2ae281891c367c",
+    "execucao/48__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d6_lr003_n300.npz": "ffb823c45602c11e961258edcd0122cb360116c74fd2397123d8eaf31dd9f88f",
+    "execucao/48__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d6_lr005_n200.npz": "f00a118a8a7ece91d890edb90f13c747894888cd40841c6c104fddaa9e743b44",
+    "execucao/48__hipotese_Sao_Paulo__validacao_1s2025__xgboost_d6_lr005_n400.npz": "fded86c6783b5c8b5c32526ac3e2b8e35c044ae74d180903fa2c37442e71dcbe",
+    "execucao/48__hipotese_UTC__retrospectiva_2026__xgboost_d6_lr003_n300.npz": "bdd17798d957297ad8f2cf9f814c61cf8919f1c12acdc4957a8749dd6a680101",
+    "execucao/48__hipotese_UTC__teste_2025__xgboost_d6_lr003_n300.npz": "8e5592d6089031f69ff3b6fd42d8aa5a10493167af464547fc8285ca6f4c3c1d",
+    "execucao/48__hipotese_UTC__validacao_1s2025__xgboost_d4_lr003_n300.npz": "2a1ec159000cb3984131bc54415b33cc855b87e6b34d2580c09733c3461e8c53",
+    "execucao/48__hipotese_UTC__validacao_1s2025__xgboost_d4_lr005_n200.npz": "d4643ba01e5a93bb7f4aff061061521b9a90618a3123d39dbb5dfe6347a5870e",
+    "execucao/48__hipotese_UTC__validacao_1s2025__xgboost_d4_lr005_n400.npz": "d83f5b7b4424b88578a2d0a7a2355ed16763adb6770dc0876331d5baef40df41",
+    "execucao/48__hipotese_UTC__validacao_1s2025__xgboost_d6_lr003_n300.npz": "2dc2ba233c1710392f76be9560f51fa98f8821d37b3b93dd6a0abac059105df4",
+    "execucao/48__hipotese_UTC__validacao_1s2025__xgboost_d6_lr005_n200.npz": "17ffd73141e69d52618566660ef249ac9e0a82bfdd53e8c667c1e117bd3e13a4",
+    "execucao/48__hipotese_UTC__validacao_1s2025__xgboost_d6_lr005_n400.npz": "e34497b24b04b1987955d828bf366542fd046efe4d3845f80566024a55d0ea42"
+  },
+  "ambiente": {
+    "python": "3.14.8",
+    "xgboost": "3.4.1",
+    "numpy": "2.4.6",
+    "pandas": "3.0.3",
+    "scikit-learn": "1.9.0",
+    "scipy": "1.18.0",
+    "matplotlib": "3.11.2",
+    "OMP_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "plataforma": "Linux-7.2.15-1-omarchy-x86_64-with-glibc2.44",
+    "cpus_disponiveis": 16
+  },
+  "parametros_fixos": {
+    "random_state": 42,
+    "n_jobs": 8,
+    "tree_method": "hist",
+    "objective": "reg:squarederror",
+    "subsample": 0.8,
+    "colsample_bytree": 0.8,
+    "min_child_weight": 5,
+    "reg_lambda": 1.0
+  },
+  "grade": {
+    "xgboost_d4_lr003_n300": {
+      "max_depth": 4,
+      "learning_rate": 0.03,
+      "n_estimators": 300
+    },
+    "xgboost_d4_lr005_n200": {
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "n_estimators": 200
+    },
+    "xgboost_d4_lr005_n400": {
+      "max_depth": 4,
+      "learning_rate": 0.05,
+      "n_estimators": 400
+    },
+    "xgboost_d6_lr003_n300": {
+      "max_depth": 6,
+      "learning_rate": 0.03,
+      "n_estimators": 300
+    },
+    "xgboost_d6_lr005_n200": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "n_estimators": 200
+    },
+    "xgboost_d6_lr005_n400": {
+      "max_depth": 6,
+      "learning_rate": 0.05,
+      "n_estimators": 400
+    }
+  },
+  "early_stopping": false,
+  "max_bin_efetivo": 256,
+  "ressalvas_metodologicas": {
+    "max_bin": "256, padrão efetivo de hist no XGBoost 3.4.1. A grade não alterou esse valor.",
+    "colsample_bytree": "0.8 por árvore. Um lag dominante pode ficar fora de uma árvore individual.",
+    "extrapolacao": "Predições por regiões de folhas constantes não prolongam tendências de atributos além dos cortes da faixa de treino. Isso não impõe um teto igual ao maior y do treino.",
+    "mape": "Complementar ao MAE e RMSE. O denominador dá maior peso relativo a níveis menores de carga."
+  },
+  "calendario_validado": {
+    "regra": "conhecido_desde <= origem_t < conhecido_ate; fim nulo aberto",
+    "versoes_por_cenario": 68,
+    "eventos_pendentes_excluidos": 3,
+    "versoes_subnacionais": 18,
+    "teste_limite": "EV-20261028-FED-PF-01 em 2026-10-28T00:00:00-03:00; presente antes, ausente no limite e depois",
+    "pares_verificados_dados_eda": 7877088
+  },
+  "criterio": "menor MAE global da validação, empate por profundidade, árvores, taxa",
+  "janelas": {
+    "treino": {
+      "origens": 8565,
+      "inicio": "2024-01-08T03:00:00Z",
+      "fim": "2024-12-29T23:00:00Z"
+    },
+    "validacao": {
+      "origens": 4293,
+      "inicio": "2025-01-01T03:00:00Z",
+      "fim": "2025-06-28T23:00:00Z"
+    },
+    "reajuste": {
+      "origens": 12909,
+      "inicio": "2024-01-08T03:00:00Z",
+      "fim": "2025-06-28T23:00:00Z"
+    },
+    "teste_2025": {
+      "origens": 4365,
+      "inicio": "2025-07-01T03:00:00Z",
+      "fim": "2025-12-29T23:00:00Z"
+    },
+    "refit": {
+      "origens": 17325,
+      "inicio": "2024-01-08T03:00:00Z",
+      "fim": "2025-12-29T23:00:00Z"
+    },
+    "retrospectiva_2026": {
+      "origens": 7245,
+      "inicio": "2026-01-01T03:00:00Z",
+      "fim": "2026-10-29T23:00:00Z"
+    }
+  },
+  "escolhas": {
+    "24h/hipotese_UTC": "xgboost_d6_lr003_n300",
+    "24h/hipotese_Sao_Paulo": "xgboost_d6_lr003_n300",
+    "48h/hipotese_UTC": "xgboost_d6_lr003_n300",
+    "48h/hipotese_Sao_Paulo": "xgboost_d6_lr003_n300"
+  },
+  "ajustes": [
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr003_n300",
+      "mae_mwmed": 1402.765936384247,
+      "ajustes": 24,
+      "segundos": 21.43682466499922
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n200",
+      "mae_mwmed": 1394.1986003137406,
+      "ajustes": 24,
+      "segundos": 14.57565723100015
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n400",
+      "mae_mwmed": 1372.1891541448424,
+      "ajustes": 24,
+      "segundos": 26.487431520999962
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1357.6844991447756,
+      "ajustes": 24,
+      "segundos": 51.998973052999645
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n200",
+      "mae_mwmed": 1357.7993164794414,
+      "ajustes": 24,
+      "segundos": 35.294789423998736
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n400",
+      "mae_mwmed": 1366.0830164308434,
+      "ajustes": 24,
+      "segundos": 62.808964768000806
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr003_n300",
+      "mae_mwmed": 1404.8043279103945,
+      "ajustes": 24,
+      "segundos": 20.922471713998675
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n200",
+      "mae_mwmed": 1394.3266187557003,
+      "ajustes": 24,
+      "segundos": 14.161784420999538
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n400",
+      "mae_mwmed": 1371.2086856267317,
+      "ajustes": 24,
+      "segundos": 25.754409891998876
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1351.9515183364788,
+      "ajustes": 24,
+      "segundos": 51.17065161699975
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n200",
+      "mae_mwmed": 1356.645975348936,
+      "ajustes": 24,
+      "segundos": 34.05026356000053
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n400",
+      "mae_mwmed": 1361.7354255491873,
+      "ajustes": 24,
+      "segundos": 61.676454905000355
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr003_n300",
+      "mae_mwmed": 1714.3994455479115,
+      "ajustes": 48,
+      "segundos": 53.817594891002955
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n200",
+      "mae_mwmed": 1714.9413266284776,
+      "ajustes": 48,
+      "segundos": 35.5455142489991
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n400",
+      "mae_mwmed": 1721.0533807052207,
+      "ajustes": 48,
+      "segundos": 64.72098638600073
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1689.9364497825534,
+      "ajustes": 48,
+      "segundos": 118.64292771300097
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n200",
+      "mae_mwmed": 1698.96138599511,
+      "ajustes": 48,
+      "segundos": 78.91616715599957
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n400",
+      "mae_mwmed": 1718.8123049672965,
+      "ajustes": 48,
+      "segundos": 142.3714139650001
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr003_n300",
+      "mae_mwmed": 1717.6027112131253,
+      "ajustes": 48,
+      "segundos": 52.50819528899956
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n200",
+      "mae_mwmed": 1707.468284193253,
+      "ajustes": 48,
+      "segundos": 36.146890818999964
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d4_lr005_n400",
+      "mae_mwmed": 1710.9861080751216,
+      "ajustes": 48,
+      "segundos": 65.3834398379986
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1680.5280101188046,
+      "ajustes": 48,
+      "segundos": 117.59291962700081
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n200",
+      "mae_mwmed": 1688.158951712189,
+      "ajustes": 48,
+      "segundos": 78.36255826200068
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "modelo": "xgboost_d6_lr005_n400",
+      "mae_mwmed": 1706.7356436578234,
+      "ajustes": 48,
+      "segundos": 135.2269117479991
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "teste_2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1139.7260547448434,
+      "ajustes": 24,
+      "segundos": 64.79270209599781
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "teste_2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1128.8005110927156,
+      "ajustes": 24,
+      "segundos": 65.33624418700128
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "teste_2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1369.897907702477,
+      "ajustes": 48,
+      "segundos": 135.38357244000144
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "teste_2025",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1362.544862107871,
+      "ajustes": 48,
+      "segundos": 136.7556145999988
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_UTC",
+      "etapa": "retrospectiva_2026",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1176.7666836470376,
+      "ajustes": 24,
+      "segundos": 72.96861829000045
+    },
+    {
+      "horizonte_h": 24,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "retrospectiva_2026",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1156.2924965299346,
+      "ajustes": 24,
+      "segundos": 72.4859683149989
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_UTC",
+      "etapa": "retrospectiva_2026",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1380.7873040802656,
+      "ajustes": 48,
+      "segundos": 155.18414131700047
+    },
+    {
+      "horizonte_h": 48,
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "retrospectiva_2026",
+      "modelo": "xgboost_d6_lr003_n300",
+      "mae_mwmed": 1364.086186438519,
+      "ajustes": 48,
+      "segundos": 154.97889643799863
+    }
+  ],
+  "total_ajustes": 1152,
+  "segundos_por_etapa": {
+    "validacao_1s2025": 1399.5741967139984,
+    "teste_2025": 402.26813332299935,
+    "retrospectiva_2026": 455.61762435999844
+  },
+  "tempos_de_parede": {
+    "segundos_parede_etapas_continuacao": {
+      "validacao_1s2025": 317.879928655002,
+      "teste_2025": 136.75766872299937,
+      "retrospectiva_2026": 155.18830477699885
+    },
+    "segundos_parede_segmento_inicial": 484.0,
+    "segundos_parede_grade": 1154.2479447650003
+  },
+  "max_processos_independentes": 4,
+  "segundos_empacotamento_ate_manifesto": 114.595655764002,
+  "observacoes": [
+    "Valores nativos do XGBoost em float32, promovidos e serializados em float64 sem arredondamento editorial.",
+    "Sufixo v4 na comparação designa o comparador V5. Sufixo v5 designa o XGBoost.",
+    "Os três CSVs de contexto são cópias exatas da V5.",
+    "Sem substituição da versão oficial.",
+    "Após os grupos de validação de 24 h, a execução passou a usar até quatro processos independentes. Parâmetros, barreiras de etapa e critério foram mantidos.",
+    "AUD-05-XGB-01. A referência verificável ao parecer de Dados e EDA aponta para a versão atual com a Seção 6, acrescentada após a exportação. O SHA-256 do parecer usado na exportação fica preservado como registro histórico."
+  ],
+  "cenarios": {
+    "hipotese_UTC": "UTC",
+    "hipotese_Sao_Paulo": "America/Sao_Paulo"
+  },
+  "contagens_por_modelo": [
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d4_lr003_n300",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d4_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d4_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "teste_2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 104760,
+      "n_origens": 4365
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "retrospectiva_2026",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 173880,
+      "n_origens": 7245
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d4_lr003_n300",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d4_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d4_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 103032,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "teste_2025",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 104760,
+      "n_origens": 4365
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "retrospectiva_2026",
+      "horizonte_h": 24,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 173880,
+      "n_origens": 7245
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d4_lr003_n300",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d4_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d4_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "teste_2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 209520,
+      "n_origens": 4365
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_UTC",
+      "etapa": "retrospectiva_2026",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 347760,
+      "n_origens": 7245
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d4_lr003_n300",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d4_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d4_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr005_n200",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "validacao_1s2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr005_n400",
+      "eh_selecionado": 0,
+      "n_pares": 206064,
+      "n_origens": 4293
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "teste_2025",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 209520,
+      "n_origens": 4365
+    },
+    {
+      "alvo_id": "ONS_SECO_piloto",
+      "unidade": "MWmed",
+      "versao": "exp_xgboost_v5",
+      "escopo_avaliacao": "retrospectiva_nao_cego",
+      "cenario": "hipotese_Sao_Paulo",
+      "etapa": "retrospectiva_2026",
+      "horizonte_h": 48,
+      "modelo": "xgboost_d6_lr003_n300",
+      "eh_selecionado": 1,
+      "n_pares": 347760,
+      "n_origens": 7245
+    }
+  ],
+  "contrato": {
+    "snapshots": "fechados",
+    "posicao": "inicio",
+    "lag_carga_h": 0,
+    "atraso_horas": 0,
+    "CON_02": "adiado",
+    "operacional": false
+  },
+  "historico_revisoes_manifesto": [
+    {
+      "achado": "AUD-05-XGB-01",
+      "tipo": "revisao_documental_pos_exportacao",
+      "sha256_manifesto_anterior": "4f3bbf59fd6853bad81012f11ec44056b5f511f95b115827ecca99b54bda7e0d",
+      "referencia": "/home/versailles/Documents/Obsidian Vaults/Auditoria - TCC/reports/03-dados-eda/AUDITORIA_DADOS_XGBOOST_V5.md",
+      "sha256_parecer_pre_secao_6": "7d9fab319e0a8f3702c23782d060b9cc8c00806d9044ae35e3f1a94998fcdaf6",
+      "sha256_parecer_atual_com_secao_6": "844561810631b854b0b3e5a8a47823cef52e1f7f39157e2a1d9aa1b7a1d069fc",
+      "estado_da_copia_historica": "A cópia exata anterior ao complemento foi sobrescrita em disco antes de ser arquivada separadamente. O hash anterior é preservado como registro histórico."
+    }
+  ]
+}

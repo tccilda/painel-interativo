@@ -1,5 +1,7 @@
 """Contexto municipal, avisos necessários e seletores de emissão."""
 
+import logging
+
 import pandas as pd
 import streamlit as st
 
@@ -8,8 +10,10 @@ from components.metrics_cards import format_number
 from contracts.forecast_schema import Forecast
 from services.data_loader import DataBundle
 from services.forecast_catalog import forecast_catalog, materialize_forecast
-from services.geography_service import TARGET_REGION, geographic_status, municipal_bundle
+from services.geography_service import geographic_status, municipal_bundle
 from services.history_service import future_observation_count
+
+logger = logging.getLogger(__name__)
 
 SPLIT_LABELS = {
     "validation_2025": "Validação 2025", "test_2025": "Teste 2025",
@@ -36,6 +40,12 @@ MODEL_LABELS = {
     "piloto_so_carga": "Piloto só com carga", "ridge_1": "Ridge 1",
     "ridge_10": "Ridge 10", "ridge_100": "Ridge 100",
     "sazonal_semanal": "Sazonal semanal", "persistencia": "Persistência",
+    "xgboost_d6_lr003_n300": "XGBoost selecionado · prof. 6 · taxa 0,03 · 300 árvores",
+    "xgboost_d4_lr003_n300": "XGBoost · prof. 4 · taxa 0,03 · 300 árvores",
+    "xgboost_d4_lr005_n200": "XGBoost · prof. 4 · taxa 0,05 · 200 árvores",
+    "xgboost_d4_lr005_n400": "XGBoost · prof. 4 · taxa 0,05 · 400 árvores",
+    "xgboost_d6_lr005_n200": "XGBoost · prof. 6 · taxa 0,05 · 200 árvores",
+    "xgboost_d6_lr005_n400": "XGBoost · prof. 6 · taxa 0,05 · 400 árvores",
 }
 
 
@@ -74,7 +84,6 @@ def format_timestamp(value: pd.Timestamp, timezone: str = "America/Sao_Paulo") -
 def page_header(title: str) -> tuple[DataBundle, SidebarSettings]:
     bundle, settings = get_context()
     st.header(title)
-    st.caption(f"{TARGET_REGION}, RJ · {settings.unit} · {timezone_label(settings.timezone)}")
     audit = bundle.provenance.get("geographic_audit") or geographic_status(bundle)
     if audit["status"] == "incompatible":
         st.error("Base incompatível com o recorte municipal. " + audit["reason"])
@@ -84,7 +93,7 @@ def page_header(title: str) -> tuple[DataBundle, SidebarSettings]:
                 st.write(f"{format_number(evidence['matched_hours'], 0)} horas de 2024 coincidem com o ONS, com diferença máxima de {evidence['max_absolute_difference_mwmed']:.2g} MWmed.")
             if audit.get("evidence_url"):
                 st.markdown(f"[Fonte oficial da comparação]({audit['evidence_url']})")
-            st.write("O alvo continua sendo o município do Rio de Janeiro. Os arquivos originais foram preservados; é necessária uma série municipal para habilitar estas análises.")
+            st.write("O leitor municipal exige uma série municipal verificada. O catálogo V1–V5 usa a carga regional ONS Sudeste/Centro-Oeste, em MWmed.")
             outside = audit.get("outside_municipality_weather_stations", [])
             if outside:
                 st.write("Estações fora do município: " + ", ".join(outside) + ". A601 pertence a Seropédica.")
@@ -95,10 +104,20 @@ def page_header(title: str) -> tuple[DataBundle, SidebarSettings]:
     if future_count:
         st.warning(f"{future_count} registros futuros foram excluídos das análises.")
     if bundle.issues:
+        for issue in bundle.issues:
+            logger.warning("Aviso ao carregar dados locais: %s", issue)
         with st.expander(f"Avisos dos dados ({len(bundle.issues)})"):
-            for issue in bundle.issues:
-                st.warning(str(issue))
+            st.warning("Alguns dados locais ficaram indisponíveis. Consulte o registro técnico da execução para identificar os arquivos afetados.")
     return bundle, settings
+
+
+def available_choice(label, options, *, key, format_func=str, default=None):
+    """Mostra o valor fixo ou mantém o seletor com sua chave quando há alternativas."""
+    if len(options) == 1:
+        st.caption(f"**{label}**  \n{format_func(options[0])}")
+        return options[0]
+    index = options.index(default) if default in options else 0
+    return st.selectbox(label, options, key=key, index=index, format_func=format_func, placeholder="Selecione uma opção")
 
 
 def forecast_picker(
@@ -114,13 +133,13 @@ def forecast_picker(
     date_options = sorted(dates.unique(), reverse=True)
     left, right = st.columns([1, 1.6])
     with left:
-        selected_date = st.selectbox(
+        selected_date = available_choice(
             "Data da emissão", date_options, format_func=lambda value: value.strftime("%d/%m/%Y"),
             key=f"{key}_date_{settings.mode}_{settings.horizon_hours}_{settings.region}_{settings.unit}",
         )
     catalog = catalog.loc[dates == selected_date].reset_index(drop=True)
     with right:
-        index = st.selectbox(
+        index = available_choice(
             "Hora / execução", list(range(len(catalog))),
             format_func=lambda index: f"{pd.Timestamp(catalog.iloc[index]['issued_at']).tz_convert(settings.timezone).strftime('%H:%M')} · {model_label(catalog.iloc[index]['model_name'])}",
             key=f"{key}_{settings.mode}_{settings.horizon_hours}_{settings.region}_{settings.unit}",

@@ -1,5 +1,7 @@
 """Comparação compacta, cobertura recolhível e investigação de erros."""
 
+import logging
+
 import pandas as pd
 import streamlit as st
 
@@ -8,6 +10,8 @@ from components.page_frame import DAY_LABELS, SCOPE_LABELS, SPLIT_LABELS, get_ca
 from components.tables import csv_bytes, data_table
 from services.analysis_service import build_evaluation_rows, comparison_metrics, error_by_lead, forecast_identifier, largest_errors
 from services.archive_analysis import prepare_archive_evaluation, fast_comparison_metrics, fast_error_by_lead, merge_reported_metrics
+
+logger = logging.getLogger(__name__)
 
 SEGMENTS = [(24, "1–24 h"), (48, "1–24 h"), (48, "25–48 h"), (48, "1–48 h")]
 
@@ -52,7 +56,7 @@ def render() -> None:
             for column, (horizon, (runs, models)) in zip(columns, choices.items()):
                 with column:
                     if models:
-                        selected_model = st.selectbox(f"Modelo {horizon} h", models, format_func=lambda value: f"{value[0]} · {value[1]}", key=f"comparison_model_{horizon}_{settings.mode}")
+                        selected_model = st.selectbox(f"Modelo {horizon} h", models, format_func=lambda value: f"{value[0]} · {value[1]}", key=f"comparison_model_{horizon}_{settings.mode}", placeholder="Selecione uma opção")
                         chosen_ids.extend(runs.loc[(runs["model_name"] == selected_model[0]) & (runs["model_version"] == selected_model[1]), "forecast_id"])
     else:
         chosen_ids = catalog["forecast_id"].tolist()
@@ -74,8 +78,9 @@ def render() -> None:
                 summary = merge_reported_metrics(summary, bundle.reported_metrics, region=settings.region, unit=settings.unit)
             elif "metric_origin" not in summary:
                 summary["metric_origin"] = "Recalculada dos pares disponíveis"
-    except ValueError as exc:
-        st.error(f"Avaliação indisponível: {exc}")
+    except ValueError:
+        logger.exception("Falha ao preparar a avaliação no leitor local")
+        st.error("Avaliação indisponível. Confira o recorte e os dados locais.")
         return
     if summary.empty:
         st.info("Nenhum par disponível para avaliação.")
@@ -83,12 +88,12 @@ def render() -> None:
     splits = [value for value in ("test_2025", "forecast_2026", "validation_2025", "unspecified") if value in set(summary["dataset_split"])]
     controls = st.columns([1, 1.6])
     with controls[0]:
-        split = st.selectbox("Conjunto", splits, format_func=lambda value: SPLIT_LABELS[value], key=f"performance_split_{settings.mode}")
+        split = st.selectbox("Conjunto", splits, format_func=lambda value: SPLIT_LABELS[value], key=f"performance_split_{settings.mode}", placeholder="Selecione uma opção")
     detail = summary.loc[summary["dataset_split"] == split]
     selected = rows.loc[rows["dataset_split"] == split]
     reference_options = [(h, segment) for h, segment in SEGMENTS if ((detail["horizon_hours"] == h) & (detail["segment"] == segment)).any()]
     with controls[1]:
-        reference = st.selectbox("Janela das referências", reference_options or [(24, "1–24 h")], format_func=lambda value: f"{value[0]} h · passos {value[1]}")
+        reference = st.selectbox("Janela das referências", reference_options or [(24, "1–24 h")], format_func=lambda value: f"{value[0]} h · passos {value[1]}", placeholder="Selecione uma opção")
     models = detail.loc[(detail["method"] == "Modelo") & (detail["segment"] == "1–24 h")]
     paired = models["horizon_hours"].nunique() == 2 and models.get("comparison_verified", pd.Series(False, index=models.index)).fillna(False).all()
     aggregate_only = selected.empty
@@ -111,6 +116,7 @@ def render() -> None:
         st.write("N/D indica quantidade não verificável. Resumos agregados não confirmam cobertura nem correspondência dos pares.")
         st.download_button("Exportar avaliação completa", csv_bytes(summary.assign(data_source=bundle.mode)), file_name=f"{'sintetico_' if bundle.mode == 'demo' else ''}avaliacao_por_conjunto.csv", mime="text/csv")
     with st.expander("Detalhes metodológicos"):
+        st.write("A tabela de maiores erros exibe emissão e alvo no horário de São Paulo.")
         st.write("MAE e RMSE estão na unidade da carga; MAPE está em %. Observados iguais a zero são excluídos apenas do MAPE. Positivos próximos de zero são mantidos e podem ampliar o percentual; não há corte arbitrário.")
         st.write("Persistência repete a última carga observada até t₀, com defasagem máxima de 1 h. Sazonal semanal usa o alvo menos 168 h, disponível em t₀. Nenhuma referência consulta carga posterior à emissão.")
         st.write("Modelo e referências usam a interseção dos pares disponíveis de cada segmento. Os primeiros 24 passos dos dois modelos usam pares comuns quando verificáveis. Conjuntos, regiões e unidades não são misturados.")
@@ -130,22 +136,23 @@ def render() -> None:
             figure = degradation_chart(by_lead, unit=settings.unit, metric=metric.lower())
             figure.update_layout(title_text=None, margin={"t": 20})
             st.plotly_chart(figure, width="stretch", config=PLOTLY_CONFIG)
-    except ValueError as exc:
-        st.error(f"Curva indisponível: {exc}")
+    except ValueError:
+        logger.exception("Falha ao preparar a curva por antecedência no leitor local")
+        st.error("Curva indisponível para este recorte.")
     st.subheader("Maiores Erros")
     filters = st.columns([1, 1.15, 1.4, 1.6])
     with filters[0]:
-        month = st.selectbox("Mês", [None] + sorted(selected["month"].dropna().astype(int).unique().tolist()), format_func=lambda value: "Todos" if value is None else f"{value:02d}", key=f"error_month_{settings.mode}_{split}")
+        month = st.selectbox("Mês", [None] + sorted(selected["month"].dropna().astype(int).unique().tolist()), format_func=lambda value: "Todos" if value is None else f"{value:02d}", key=f"error_month_{settings.mode}_{split}", placeholder="Selecione uma opção")
     with filters[1]:
-        weekday = st.selectbox("Dia da semana", [None] + list(range(7)), format_func=lambda value: "Todos" if value is None else ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"][value], key=f"error_weekday_{settings.mode}_{split}")
+        weekday = st.selectbox("Dia da semana", [None] + list(range(7)), format_func=lambda value: "Todos" if value is None else ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"][value], key=f"error_weekday_{settings.mode}_{split}", placeholder="Selecione uma opção")
     with filters[2]:
-        day_types = st.multiselect("Calendário", sorted(selected["day_type"].unique()), format_func=lambda value: DAY_LABELS.get(value, value), placeholder="Todos", key=f"error_days_{settings.mode}_{split}")
+        day_types = st.multiselect("Calendário", sorted(selected["day_type"].unique()), format_func=lambda value: DAY_LABELS.get(value, value), placeholder="Todos", key=f"error_days_{settings.mode}_{split}", wrap=True)
     temp_range = None
     with filters[3]:
         temperatures = selected["temperature_c"].dropna()
         if not temperatures.empty and temperatures.min() < temperatures.max():
             limits = (float(temperatures.min()), float(temperatures.max()))
-            chosen_temp = st.slider("Temperatura (°C)", limits[0], limits[1], limits, key=f"error_temp_{settings.mode}_{split}", help="Sem alterar a faixa, inclui também pares sem temperatura. Ao restringir, usa apenas leituras correspondentes.")
+            chosen_temp = st.slider("Temperatura (°C)", limits[0], limits[1], limits, format="localized", key=f"error_temp_{settings.mode}_{split}", help="Sem alterar a faixa, inclui também pares sem temperatura. Ao restringir, usa apenas leituras correspondentes.")
             if chosen_temp != limits:
                 temp_range = chosen_temp
         else:
@@ -154,12 +161,11 @@ def render() -> None:
     if worst.empty:
         st.info("Nenhum episódio atende aos filtros.")
         return
-    st.caption("Emissão e alvo no horário de São Paulo.")
     display = worst.copy()
     for column in ("timestamp", "issued_at"):
         display[column] = display[column].dt.tz_convert(settings.timezone).dt.strftime("%d/%m/%Y %H:%M")
     display["day_type"] = display["day_type"].map(DAY_LABELS).fillna("Não informado")
     display["holiday_scope"] = display["holiday_scope"].map(SCOPE_LABELS).fillna("Não informado")
     columns = ["issued_at", "timestamp", "model_label", "forecast_step", "observed_load", "predicted_load", "absolute_error", "day_type", "holiday_scope", "temperature_c"]
-    data_table(display[columns].rename(columns={"issued_at": "Emissão t₀", "timestamp": "Instante previsto", "model_label": "Horizonte", "forecast_step": "Passo", "observed_load": f"Real ({settings.unit})", "predicted_load": f"Previsto ({settings.unit})", "absolute_error": f"Erro absoluto ({settings.unit})", "day_type": "Calendário", "holiday_scope": "Âmbito", "temperature_c": "Temp. (°C)"}), height=390)
+    data_table(display[columns].rename(columns={"issued_at": "Emissão t₀", "timestamp": "Instante previsto", "model_label": "Horizonte", "forecast_step": "Passo", "observed_load": f"Real ({settings.unit})", "predicted_load": f"Previsto ({settings.unit})", "absolute_error": f"Erro absoluto ({settings.unit})", "day_type": "Calendário", "holiday_scope": "Âmbito", "temperature_c": "Temp. (°C)"}), height=390, column_decimals={"Temp. (°C)": 1})
     st.download_button("Exportar episódios", csv_bytes(worst.assign(data_source=bundle.mode)), file_name=f"{'sintetico_' if bundle.mode == 'demo' else ''}maiores_erros_{split}.csv", mime="text/csv")

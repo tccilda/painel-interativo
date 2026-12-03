@@ -52,8 +52,8 @@ def test_entrypoint_horizon_and_source_switch(monkeypatch):
     monkeypatch.delenv("ENERGY_FORECAST_ALLOW_DEMO", raising=False)
     app = AppTest.from_file(ROOT / "streamlit_app.py").run(timeout=60)
     assert not app.exception
-    assert app.title[0].value == "Monitor de Previsão"
-    assert any(item.value == "*Painel Interativo de Previsão de Demanda Energética*" for item in app.markdown)
+    assert not app.title
+    assert all("Painel Interativo de Previsão de Demanda Energética" not in item.value for item in app.markdown)
     assert app.header[0].value == "Explorador de Previsões"
     assert all(widget.label != "Fonte" for widget in app.selectbox)
     assert not any("Modo demonstração" in item.value for item in app.warning)
@@ -130,14 +130,16 @@ def test_explorer_has_full_horizon_and_no_invented_error(horizon):
     assert actual.notna().all()
     predicted = next(trace["y"] for trace in plot_specs(page)[0]["data"] if trace["name"] == "Previsto")
     expected_mae = abs(actual.to_numpy() - predicted).mean()
-    assert next(metric for metric in page.metric if metric.label == "MAE da emissão").value == f"{format_number(expected_mae, 2)} MWmed"
+    mae = next(metric for metric in page.metric if metric.label == "MAE da emissão")
+    assert mae.value.replace("**", "") == f"{format_number(expected_mae, 2)} MWmed"
 
 
 def _assert_peak_matches_hourly_table(page):
     table = page.dataframe[0].value
     predicted = pd.Series(next(trace["y"] for trace in plot_specs(page)[0]["data"] if trace["name"] == "Previsto"))
     peak_index = predicted.idxmax()
-    assert next(metric for metric in page.metric if metric.label == "Pico previsto").value == f"{format_number(predicted[peak_index])} MWmed"
+    peak = next(metric for metric in page.metric if metric.label == "Pico previsto")
+    assert peak.value.replace("**", "") == f"{format_number(predicted[peak_index])} MWmed"
     assert table.loc[peak_index, "Previsto (MWmed)"] == format_number(predicted[peak_index], 2)
     peak_time = pd.to_datetime(table.loc[peak_index, "Hora prevista"], format="%d/%m/%Y %H:%M")
     assert next(metric for metric in page.metric if metric.label == "Horário do pico").value == peak_time.strftime("%H:%M · %d/%m")
@@ -182,7 +184,10 @@ def test_climate_filters_change_only_climate_and_keep_all_scatter_pairs():
     page = render_page("sazonalidade")
     assert not page.exception
     initial = plot_specs(page)
-    source_profiles = [spec["data"][0]["y"] for spec in initial[:3]]
+    profile_titles = {"Perfil horário", "Perfil semanal", "Evolução mensal", "Média anual no período selecionado"}
+    source_profiles = {spec["layout"]["title"]["text"]: spec["data"][0]["y"] for spec in initial
+                       if spec["layout"].get("title", {}).get("text") in profile_titles}
+    assert set(source_profiles) == profile_titles
     scatter = next(spec for spec in initial if spec["data"][0]["type"] == "scattergl")
     initial_count = len(scatter["data"][0]["customdata"])
     page.radio(key="climate_resolution_demo").set_value("hourly").run(timeout=60)
@@ -192,7 +197,8 @@ def test_climate_filters_change_only_climate_and_keep_all_scatter_pairs():
     hourly_series = next(spec for spec in hourly if "yaxis2" in spec["layout"])
     assert len(hourly_scatter["data"][0]["customdata"]) == initial_count
     assert len(hourly_series["data"][0]["y"]) <= 168
-    assert [spec["data"][0]["y"] for spec in hourly[:3]] == source_profiles
+    assert {spec["layout"]["title"]["text"]: spec["data"][0]["y"] for spec in hourly
+            if spec["layout"].get("title", {}).get("text") in profile_titles} == source_profiles
     period_control = next(control for control in page.date_input if control.label == "Intervalo climático")
     last = period_control.value[-1]
     period_control.set_value((last - timedelta(days=6), last)).run(timeout=60)

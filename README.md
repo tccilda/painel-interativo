@@ -12,11 +12,15 @@ Repositório oficial [tccilda/painel-interativo](https://github.com/tccilda/pain
 
 A fonte padrão mostra a V5 e o histórico experimental dos modelos de 24h e 48h. As métricas, a série e o calendário já acompanham o projeto. A carga da entrega corresponde ao ONS Sudeste/Centro-Oeste. Prepare o detalhe V1/V5 e configure a hospedagem seguindo o [guia de integração das versões](docs/INTEGRACAO_VERSOES.md).
 
-A [matriz de requisitos](docs/MATRIZ_REQUISITOS.md) relaciona o pedido aos dados, código e testes. O [relatório de auditoria](docs/RELATORIO_AUDITORIA_FINAL.md) registra o que foi validado e as pendências científicas. A [revisão da monografia](docs/REVISAO_MONOGRAFIA.md) identifica as seções acadêmicas correspondentes.
+A [matriz de requisitos](docs/MATRIZ_REQUISITOS.md) relaciona o pedido aos dados, código e testes. O [relatório de auditoria](docs/RELATORIO_AUDITORIA_FINAL.md) registra o que foi validado e as pendências científicas. Os [resultados para a banca](docs/RESULTADOS_CIENTIFICOS.md) documentam as comparações com as referências, a sensibilidade ao fuso e o caso de Ano-Novo. A [revisão da monografia](docs/REVISAO_MONOGRAFIA.md) identifica as seções acadêmicas correspondentes. A [fundamentação metodológica](docs/METODOLOGIA_CIENTIFICA.md) reúne as evidências para a banca e a proposta de delimitação territorial.
 
 ## Situação da publicação
 
-O checkout abre o catálogo regional com métricas e série auditada. O Explorador abre com uma amostra de 12 emissões reais. A consulta integral V1/V5 usa as partições descritas no guia. O [guia de implantação](docs/DEPLOY_STREAMLIT.md) descreve os parâmetros e a verificação do acesso público.
+O PR #7 integrou o redesign e os ajustes de pré-release à `dev` no commit `b49e493`. A `main` permanece na versão estável `26bd008`. [Integração no GitHub](https://github.com/tccilda/painel-interativo/pull/7)
+
+O app paralelo usa `tccilda/painel-interativo`, branch `dev`, entrada `streamlit_app.py` e Python 3.13.18. As três abas renderizaram em sessão sem login, em desktop e em largura de celular. Foram conferidos cinco CSVs. A homologação final depende da identificação do SHA em execução, da confirmação do CSV do calendário e do aceite do grupo. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) · [Registro de homologação](docs/HOMOLOGACAO_FINAL.md)
+
+A amostra versionada tem 1.420 emissões reais V5, 51.120 passos, 22 meses e 88 partições. As previsões integrais V5 exigem acervo HTTPS autorizado e índice com SHA-256. O detalhe V1 depende também do ZIP legado autorizado. [Guia de implantação](docs/DEPLOY_STREAMLIT.md)
 
 ## Proveniência do pacote legado
 
@@ -92,15 +96,16 @@ Carregamentos padrão e catálogo usam `st.cache_data` com assinatura dos arquiv
 
 ## As três abas
 
-1. **Explorador de Previsões.** A V5 abre por padrão. Selecione hipótese, conjunto, horizonte, mês, estimador e emissão. Compare MAE e MAPE da emissão com as referências nos mesmos alvos válidos e consulte o resumo do recorte completo. A prévia pública traz 12 emissões reais, uma por combinação de hipótese, conjunto e horizonte. O gráfico combina histórico, previsão, observado e referências. A tabela recolhível reúne valores horários, resumo de calendário e exportação. A V1 aparece quando o ZIP legado está configurado.
+1. **Explorador de Previsões.** A V5 abre por padrão. Selecione hipótese, conjunto, horizonte, mês, estimador e emissão. Compare MAE e MAPE da emissão com as referências nos mesmos alvos válidos e consulte o resumo do recorte completo. A amostra V5 cobre os meses disponíveis nas duas hipóteses, três etapas e dois horizontes. O gráfico combina histórico, previsão, observado e referências. A tabela recolhível reúne valores horários, resumo de calendário e exportação. A V1 aparece quando o ZIP legado está configurado.
 2. **Avaliação de Desempenho e Erros.** Consulte as métricas fornecidas V1–V5 por versão, hipótese, etapa, horizonte e bloco. Veja os denominadores de MAE/RMSE e MAPE, a curva por passo, os dois horizontes com referências e o recorte pareado V4 × V5. Os episódios V1/V5 usam um mês de emissão de cada vez, com filtros no alvo por dia da semana, calendário e temperatura.
+   O experimento complementar XGBoost mostra seis configurações na validação. Os pares comuns publicados são da selecionada. Em comparação com o OLS, ela teve MAE e MAPE maiores nos 24 recortes e RMSE maior em 23. Na retrospectiva de 2026 de 24 h sob a hipótese São Paulo, o RMSE foi menor. A conferência cobre os agregados exportados. A V5 mantém o OLS. O estudo de Ano-Novo carrega a emissão quando solicitado. [Escopo e evidências](docs/METODOLOGIA_CIENTIFICA.md#d-estimadores-e-evolução)
 3. **Sazonalidade, Clima e Calendário.** Compare perfis horários e semanais, médias mensais e anuais, dispersão e séries de carga e temperatura. Filtre as categorias de calendário por tipo e âmbito. As contagens por categoria usam horas únicas, agrupam âmbitos simultâneos e destacam grupos com até 120 h de observação.
 
 A navegação fica no topo. O seletor de fonte só aparece quando a instalação oferece opções adicionais. Explicações ficam nas ajudas dos controles e em **Detalhes metodológicos**. As tabelas exibem números em formato brasileiro e mostram N/D em células vazias. A ordenação pela grade usa o texto exibido. As exportações preservam a precisão e os identificadores da origem.
 
 ## Arquitetura
 
-O nome e o subtítulo do aplicativo são definidos por `APP_NAME` e `APP_SUBTITLE` em `streamlit_app.py`. As variáveis `ENERGY_FORECAST_*` e o diretório temporário `energy-forecast-versions` conservam seus nomes para que configurações instaladas e caches existentes continuem funcionando.
+O nome do aplicativo é definido por `APP_NAME` em `streamlit_app.py`. As variáveis `ENERGY_FORECAST_*` e o diretório temporário `energy-forecast-versions` conservam seus nomes para que configurações instaladas e caches existentes continuem funcionando.
 
 ```text
 streamlit_app.py             # Configuração e navegação st.Page/st.navigation
@@ -194,4 +199,4 @@ Os perfis climáticos/calendário mostram associações descritivas, sem conclus
 
 A suíte inclui contratos, arquivos ausentes/inválidos, grade temporal, fontes isoladas, clima/calendário, baselines sem acesso ao futuro, métricas conhecidas, zeros, segmentos, fusos/nanossegundos, filtros e serialização Plotly. Os testes `AppTest` executam as três abas no runtime Streamlit e isolam as pastas reais dos arquivos particulares do grupo. Eles verificam troca de fonte/horizonte, comparação de conjuntos, integração sem clima/calendário e ausência de métricas inventadas.
 
-Para integrar o trabalho dos colegas, padronizem os JSONs e partições, exportem a carga municipal compatível em MWmed, anexem meteorologia e calendário verificados e registrem as evidências no capítulo de Testes. A interface já consome esses arquivos sem reescrever as páginas.
+O catálogo principal avalia a carga regional ONS Sudeste/Centro-Oeste em MWmed. Uma eventual adoção de carga municipal depende de decisão acadêmica do grupo e da orientação, com série de proveniência municipal, meteorologia, calendário e nova avaliação. O leitor opcional conserva os contratos de entrada para essa hipótese. [Pendências do grupo](docs/PENDENCIAS_GRUPO.md)
