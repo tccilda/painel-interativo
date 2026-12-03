@@ -8,7 +8,7 @@ import streamlit as st
 from components.charts import PLOTLY_CONFIG, annual_chart, calendar_profile_chart, daily_pattern_chart, history_chart, load_temperature_chart, monthly_chart, temperature_scatter, weekly_pattern_chart
 from components.metrics_cards import format_number
 from components.page_frame import DAY_LABELS, page_header, scope_label
-from components.tables import data_table
+from components.tables import calendar_download, data_table
 from services.history_service import filter_history, region_history
 from services.pattern_service import aggregate_load_temperature, annual_profile, calendar_coverage, calendar_hourly_profile, calendar_observations, join_weather, monthly_profile
 
@@ -132,11 +132,17 @@ def _render_profiles(context=None, *, controls=None) -> None:
             profile_column.plotly_chart(calendar_profile_chart(profile, unit=settings.unit), width="stretch", config=PLOTLY_CONFIG)
 
         total = int(coverage["observed_hours"].sum())
+        expected = pd.date_range(pd.Timestamp(period[0]).tz_localize(settings.timezone),
+                                 pd.Timestamp(period[1] + timedelta(days=1)).tz_localize(settings.timezone),
+                                 inclusive="left", freq="h")
+        expected_hours = int(expected.year.isin(selected_years).sum())
         if not shown.empty:
             counts = shown.reset_index()
+            share = counts["observed_hours"] / total * 100
+            coverage_export = counts.assign(share_pct=share, total_observed_hours=total, expected_hours=expected_hours)
             counts["day_type"] = counts["day_type"].map(DAY_LABELS)
             counts["holiday_scope"] = counts["holiday_scope"].map(scope_label)
-            counts["% das horas observadas"] = counts["observed_hours"] / total * 100
+            counts["% das horas observadas"] = share
             counts["Tamanho da amostra"] = counts["civil_dates"].map(
                 lambda dates: "Rara · menos de 5 datas" if dates < 5 else "5 datas ou mais"
             )
@@ -144,32 +150,39 @@ def _render_profiles(context=None, *, controls=None) -> None:
                 data_table(counts.rename(columns={"day_type": "Calendário", "holiday_scope": "Âmbito",
                                                  "observed_hours": "Horas", "civil_dates": "Datas civis distintas"}),
                            alt="Horas observadas, datas civis e cobertura por categoria do calendário")
+                calendar_download("Exportar cobertura por categoria", "calendario_cobertura_por_categoria.csv",
+                                  coverage_export)
         with st.expander("Amostra do calendário"):
-            expected = pd.date_range(pd.Timestamp(period[0]).tz_localize(settings.timezone),
-                                     pd.Timestamp(period[1] + timedelta(days=1)).tz_localize(settings.timezone),
-                                     inclusive="left", freq="h")
-            expected_hours = int(expected.year.isin(selected_years).sum())
             ratio = f"{format_number(100 * total / expected_hours, 2)}%" if expected_hours else "N/D"
             st.write(f"{format_number(total, 0)} de {format_number(expected_hours, 0)} h esperadas no período "
                      f"e nos anos selecionados ({ratio}).")
             st.write("O perfil exige cinco datas civis distintas com observações por categoria. "
                      "O limiar é exploratório e não garante significância estatística.")
-            counts_by_hour = selected_hours.groupby(["hour", "day_type", "holiday_scope"]).size().rename("Observações").reset_index()
+            counts_by_hour = selected_hours.groupby(["hour", "day_type", "holiday_scope"]).size().rename("observations").reset_index()
+            observations_export = counts_by_hour.copy()
             counts_by_hour["hour"] = counts_by_hour["hour"].map(lambda hour: f"{hour:02d}:00")
             counts_by_hour["day_type"] = counts_by_hour["day_type"].map(DAY_LABELS)
             counts_by_hour["holiday_scope"] = counts_by_hour["holiday_scope"].map(scope_label)
-            data_table(counts_by_hour.rename(columns={"hour": "Hora", "day_type": "Calendário", "holiday_scope": "Âmbito"}),
+            data_table(counts_by_hour.rename(columns={"hour": "Hora", "day_type": "Calendário",
+                       "holiday_scope": "Âmbito", "observations": "Observações"}),
                        alt="Número de observações por hora e categoria")
+            calendar_download("Exportar observações por hora", "calendario_observacoes_por_hora.csv", observations_export)
             rare = shown.loc[shown["civil_dates"].lt(5)]
-            rare_hours = hours.loc[hour_keys.isin(rare.index), ["timestamp", "day_type", "holiday_scope", "observed_load"]].copy()
+            rare_hours = hours.loc[hour_keys.isin(rare.index)]
             if not rare_hours.empty:
                 st.markdown("**Registros horários de categorias raras**")
-                rare_hours["timestamp"] = rare_hours["timestamp"].dt.tz_convert(settings.timezone).dt.strftime("%d/%m/%Y %H:%M %z")
-                rare_hours["day_type"] = rare_hours["day_type"].map(DAY_LABELS)
-                rare_hours["holiday_scope"] = rare_hours["holiday_scope"].map(scope_label)
-                data_table(rare_hours, height=260, labels={"timestamp": "Data e hora local", "day_type": "Calendário",
+                local_times = rare_hours["timestamp"].dt.tz_convert(settings.timezone)
+                display = rare_hours[["timestamp", "day_type", "holiday_scope", "observed_load"]].copy()
+                display["timestamp"] = local_times.dt.strftime("%d/%m/%Y %H:%M %z")
+                display["day_type"] = display["day_type"].map(DAY_LABELS)
+                display["holiday_scope"] = display["holiday_scope"].map(scope_label)
+                data_table(display, height=260, labels={"timestamp": "Data e hora local", "day_type": "Calendário",
                            "holiday_scope": "Âmbito", "observed_load": f"Carga observada ({settings.unit})"},
                            alt="Registros horários das categorias raras")
+                calendar_download(
+                    "Exportar registros de categorias raras", "calendario_registros_categorias_raras.csv",
+                    rare_hours.assign(timestamp=local_times, unit=settings.unit),
+                )
     with st.expander("Detalhes metodológicos"):
         st.write("Perfis são médias das cargas horárias disponíveis, sem extrapolar períodos incompletos. Contagens estão no hover. As análises usam somente 2024–2026 e observações já ocorridas.")
         st.write("A dispersão mantém todos os pares exatos do intervalo climático, com transparência e renderização WebGL. Não há interpolação, imputação ou conclusão causal.")

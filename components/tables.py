@@ -57,3 +57,21 @@ def data_table(
 def csv_bytes(frame: pd.DataFrame) -> bytes:
     """Exporta os números originais, sem usar as strings arredondadas da tela."""
     return frame.to_csv(index=False, lineterminator="\n").encode("utf-8-sig")
+
+
+def _safe_calendar_text(value):
+    if isinstance(value, str) and (
+        value.startswith(("\t", "\n", "\r")) or value.lstrip().startswith(("=", "+", "-", "@", "＝", "＋", "－", "＠"))
+    ):
+        return "'" + value
+    return value
+
+
+def calendar_download(label: str, filename: str, frame: pd.DataFrame) -> None:
+    """Publica apenas as colunas fornecidas, neutralizando fórmulas em textos."""
+    if frame.empty:
+        return
+    export = frame.copy()
+    for column in export.select_dtypes(include=["object", "string", "category"]):
+        export[column] = export[column].map(_safe_calendar_text)
+    st.download_button(label, csv_bytes(export), file_name=filename, mime="text/csv", on_click="ignore")

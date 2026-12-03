@@ -19,7 +19,7 @@ A comparação entre horizontes é descritiva, com os denominadores de cada mode
 
 ## Identidade provisória
 
-O título do navegador e o cabeçalho usam **Monitor de Previsão**. O grupo ainda definirá o título da monografia. As variáveis `ENERGY_FORECAST_*`, o caminho de cache `energy-forecast-versions` e o identificador de URL do plano de deploy foram preservados para compatibilidade.
+O título do navegador usa **Monitor de Previsão**. As páginas do candidato exibem seus títulos de seção como cabeçalho. O grupo ainda definirá o título da monografia. As variáveis `ENERGY_FORECAST_*`, o caminho de cache `energy-forecast-versions` e o identificador de URL do plano de deploy foram preservados para compatibilidade.
 
 Na revisão da identidade, os 466 testes passaram no Windows, inclusive em uma cópia limpa sem as bases privadas. O teste de inicialização retornou HTTP 200 nas três rotas. O navegador exibiu o novo nome, os títulos das três abas, os gráficos e a seleção de 48 h. A busca no conteúdo versionado não encontrou o nome de apresentação anterior.
 
@@ -53,7 +53,9 @@ Na rodada anterior do repositório legado, **467 testes passaram no Windows**. A
 
 ## Verificação na preparação da versão final
 
-A rodada corretiva parte de `dev` em `a7ff423`, preserva o redesign do [PR #6](https://github.com/tccilda/painel-interativo/pull/6) e a contribuição complementar XGBoost, e registra `release/integracao-final` como branch de revisão. A captura de teste de redesign e o candidato integrado têm referências distintas. O resultado de CI aplicável é o do SHA da integração.
+A rodada corretiva partiu da `dev` em `a7ff423` e conciliou o redesign com a contribuição complementar XGBoost. Em 02/12/2026, o [PR #7](https://github.com/tccilda/painel-interativo/pull/7) integrou o candidato à `dev` por merge convencional em `b49e49369caa7f9e2961d06727844cb7d1265bc2`. O [PR #6](https://github.com/tccilda/painel-interativo/pull/6) foi fechado automaticamente como integrado, com os commits preservados na ancestralidade. A `main` permanece em `26bd008`. A captura histórica do redesign e o candidato integrado têm referências distintas.
+
+No SHA pós-merge, foram aprovados **530 testes na suíte completa em 144,03 s** e **15 testes diagnósticos em uma execução separada de 15,50 s**. Passaram `pip check`, a auditoria dos 218 arquivos do índice público, o smoke HTTP das três rotas e a CI de Windows e Ubuntu. [Execução do CI](https://github.com/tccilda/painel-interativo/actions/runs/46838354270)
 
 O texto de Ano-Novo condiciona a comparação à disponibilidade dos erros, descreve a sensibilidade das 16 datas avaliadas ao protocolo de origens e qualifica a interpretação do ajuste. A comparação V2 × V3 usa os agregados como evidência descritiva. Os manifestos e arquivos de dados permanecem preservados. [Metodologia](METODOLOGIA_CIENTIFICA.md) · [Homologação](HOMOLOGACAO_FINAL.md)
 
@@ -68,7 +70,7 @@ A comparação com o CSV oficial do ONS confirma a proveniência regional da car
 | D01, D10 e D16 | Implementados no painel | Interface e documentação em português, identidade provisória, datas de apresentação e contratos técnicos preservados. |
 | E02 | Validado para o recorte regional. Recorte municipal bloqueado | Para apresentar a pesquisa como municipal, o grupo deve obter série municipal comprovada e revisar a delimitação e a avaliação dos modelos. Se o alvo regional for adotado academicamente, a monografia deve refletir essa decisão. |
 | E05, E06 e E09 | Hipóteses e etapas preservadas. Protocolo completo de treinamento pendente | Faltam a decisão documentada sobre o carimbo e o pipeline reproduzível com dados de entrada, janelas, transformações e regra de seleção. Checagens da entrega não certificam ausência de vazamento no treinamento. |
-| F14 | Preparação e amostra verificadas localmente. Homologação no Cloud pendente | Criar app paralelo com sessão administrativa e registrar SHA/URL após revisão. A hospedagem integral é complementar e depende de redistribuição e destino autorizados. |
+| F14 | App paralelo de `dev` exercitado sem login. Homologação final pendente | Em 02/12/2026, as três abas renderizaram em desktop e largura móvel. Foram conferidos V5 de 24 h e 48 h, as duas hipóteses, retrospectiva de 2026, referências, XGBoost, N/D, Ano-Novo e calendário. Cinco CSVs conferidos. O SHA servido e o CSV do calendário ficaram sem confirmação. Fonte integral HTTPS desabilitada até autorização e validação de seu destino. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) |
 | Correspondência R001–R157 | Bloqueada por falta da fonte | A busca no histórico, no projeto e nos anexos encontrou menções ao checklist. O inventário dos pacotes contém versões, métricas e dados, sem o checklist. Os 134 IDs são requisitos decompostos da auditoria, com D16 acrescentado posteriormente. |
 
 **Pronto para demonstração acadêmica local do estudo regional**, com cobertura integral V1/V5 na instalação que dispõe do acervo e com cobertura amostral V5 em checkout limpo. **A defesa de conclusões municipais, a certificação do treino e a oferta integral em um endereço público permanecem pendentes.** A validação da apresentação deve identificar a abrangência regional e explicitar as hipóteses e a cobertura exibida.

@@ -4,11 +4,11 @@
 
 | Dimensão | Estado verificado |
 | --- | --- |
-| Software | A revisão corretiva concilia a `dev` com o redesign na branch `release/integracao-final`. O SHA candidato e a CI devem ser conferidos no PR da integração. |
-| Publicação | Consulta em 01/12/2026. O endereço principal aponta ao repositório legado. O ambiente de teste abre as três rotas e aponta a `feat/redesign-interface`, com SHA efetivo indeterminado. A homologação da integração depende de acesso administrativo autorizado. [App principal](https://monitor-de-previsao-tcc.streamlit.app/) · [Prévia de teste](https://monitor-de-previsao-teste.streamlit.app/) |
+| Software | Em 02/12/2026, o PR #7 integrou a revisão corretiva e o redesign à `dev` por merge convencional em `b49e49369caa7f9e2961d06727844cb7d1265bc2`. A suíte pós-merge e a CI passaram. A `main` permanece em `26bd008`. [CI do SHA integrado](https://github.com/tccilda/painel-interativo/actions/runs/46838354270) |
+| Publicação | Em 02/12/2026, as três abas do app paralelo de `dev` renderizaram em sessão sem login. A confirmação do SHA servido, do CSV do calendário e o aceite do grupo estão pendentes. Na consulta anterior de 01/12/2026, o endereço principal apontava ao legado e a prévia visual a `feat/redesign-interface`. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) · [App principal](https://monitor-de-previsao-tcc.streamlit.app/) · [Prévia visual](https://monitor-de-previsao-teste.streamlit.app/) |
 | Metodologia | Proveniência regional e resultados exportados verificados no recorte indicado. Delimitação na monografia, hipótese oficial, posição e latência da carga e reprodução do treinamento dependem de evidência ou decisão do grupo. |
 
-A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da ponta do redesign em `a4278ee`. A promoção à `main`, a tag e a publicação definitiva dependem da revisão do candidato, da homologação na nuvem e da autorização do grupo.
+A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da ponta do redesign em `a4278ee`. O candidato de referência é o commit integrado na `dev`. A promoção à `main`, a tag e a publicação definitiva dependem da revisão do candidato, da homologação na nuvem e da autorização do grupo.
 
 ## Histórico
 
@@ -20,7 +20,8 @@ A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da p
 | Resultados científicos | [PR #4](https://github.com/tccilda/painel-interativo/pull/4), merge `c0376f7` |
 | Fundamentação e preparação da versão final | [PR #5](https://github.com/tccilda/painel-interativo/pull/5), merge `0786b98` |
 | Experimento complementar e narrativa científica | Commit `a7ff423` da `dev` |
-| Redesign | [PR #6](https://github.com/tccilda/painel-interativo/pull/6), conflito com `dev` reproduzido. Seus commits são ancestrais do merge de preparação `c2a5095` |
+| Redesign | [PR #6](https://github.com/tccilda/painel-interativo/pull/6), fechado automaticamente como integrado. Seus commits foram preservados pelo merge de preparação `c2a5095` e pelo merge do PR #7. |
+| Integração de pré-release | [PR #7](https://github.com/tccilda/painel-interativo/pull/7), merge `b49e493` em `dev`, árvore `7e0a285286bd5543e9b8f7e74d84eef0dbc1545f`. |
 
 ## Verificação local de 27/11/2026
 
@@ -31,20 +32,37 @@ A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da p
 - Em Desempenho, o teste de 2025 sob a hipótese São Paulo, 24 h, apresentou reduções de 46,58% e 80,38% nos cartões. A tabela de sensibilidade abriu e o caso de Ano-Novo de 48 h sob UTC exibiu 48 alvos comuns e o maior erro de 7.838,44 MWmed. Em Sazonalidade, o calendário exibiu 24.837 de 24.840 horas esperadas, datas civis e os registros raros.
 - Medição indicativa em uma sessão local aquecida. Tempo do clique até o primeiro gráfico visível entre **0,23 e 0,66 s** nas nove navegações observadas. Após o roteiro, o processo Streamlit apresentou **190,0 MiB residentes**, com pico residente de **242,5 MiB** e **646,1 MiB de memória privada**. As medições não incluem rede, execução a frio, concorrência ou limites da nuvem.
 
+## Verificação pós-merge em 02/12/2026
+
+No SHA `b49e49369caa7f9e2961d06727844cb7d1265bc2`, a suíte completa aprovou **530 testes em 144,03 s**. A suíte diagnóstica separada aprovou **15 testes em 15,50 s**. `pip check`, auditoria dos 218 arquivos do índice público e smoke HTTP das três rotas passaram. O GitHub Actions aprovou os jobs de Windows e Ubuntu para o SHA integrado. [Execução do CI](https://github.com/tccilda/painel-interativo/actions/runs/46838354270)
+
 ## Homologação no Community Cloud
 
 A documentação oficial trata organização, repositório, branch e entrada como coordenadas da implantação. A migração será por um app separado. Preserve o endereço em uso até o aceite da substituta. [Procedimento oficial para mudança de origem](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/rename-your-app)
 
-1. Após revisão da integração, registre o SHA candidato e mantenha a referência congelada. Confirme a CI desse SHA em Windows e Ubuntu.
-2. Uma pessoa com administração do repositório e acesso ao workspace `tccilda` entra no Community Cloud. Em **Create app**, selecione **Deploy a public app from GitHub**. Informe `tccilda/painel-interativo`, a branch do candidato verificado e a entrada `streamlit_app.py`. Em **Advanced settings**, selecione Python 3.13. Use um subdomínio paralelo disponível e deixe as fontes externas e a demonstração sintética sem configuração. Se o GitHub negar acesso, o proprietário da organização deve tratar a autorização pelo fluxo oficial. [Acesso ao GitHub](https://docs.streamlit.io/deploy/streamlit-community-cloud/get-started/connect-your-github-account)
+Em 02/12/2026, a sessão administrativa do workspace `tccilda` confirmou que o app paralelo existente usa `tccilda/painel-interativo/dev/streamlit_app.py` e tem a opção pública selecionada. Os logs após a reativação registraram clonagem, busca de código e Python 3.13.18. As 172 linhas visíveis não identificaram o SHA do checkout. O campo Secrets estava vazio. A amostra V5 seguiu como fonte usada na sessão visitante. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/)
+
+1. Confirme que `dev` aponta a `b49e49369caa7f9e2961d06727844cb7d1265bc2` e mantenha a referência congelada durante a homologação. A CI de Windows e Ubuntu passou nesse SHA. [Execução do CI](https://github.com/tccilda/painel-interativo/actions/runs/46838354270)
+2. Use o app paralelo já configurado no workspace `tccilda` com `tccilda/painel-interativo`, branch `dev`, entrada `streamlit_app.py` e Python 3.13. O roteiro de criação serve para reprodução se for necessário outro ambiente. [Guia de implantação](DEPLOY_STREAMLIT.md#homologação-em-aplicativo-paralelo)
 3. Confira coordenadas, build e SHA associado ao candidato, registre URL e horário, e faça o [roteiro de homologação](DEPLOY_STREAMLIT.md#homologação-em-aplicativo-paralelo) em sessão sem login e em diferentes resoluções. Registre tempo até renderizar em sessão fria e aquecida e consumo de memória quando a plataforma expuser telemetria. Anote qualquer limitação de medição.
 4. Com revisão do grupo, CI e homologação aprovadas, abra PR de `dev` para `main` com merge convencional. Verifique o SHA pós-merge, sincronize `dev` por fast-forward e repita os testes. Registre a tag só após decisão do grupo. Faça um novo deploy a partir da `main` oficial e repita as verificações públicas. A troca de endereço aguarda confirmação do novo app.
 
 | Evidência na nuvem | Registro |
 | --- | --- |
-| SHA candidato, URL paralela, Python e logs | Pendente de acesso administrativo e revisão do grupo |
-| Testes em sessão sem login, latência e memória do app paralelo | Pendente de implantação |
+| SHA candidato | `dev` em `b49e49369caa7f9e2961d06727844cb7d1265bc2`, após o [PR #7](https://github.com/tccilda/painel-interativo/pull/7) |
+| URL paralela, Python efetivo e logs | [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) com configuração pública, Python 3.13.18 e registro de checkout pós-merge. SHA efetivamente servido a confirmar. |
+| Roteiro em sessão sem login | Em 02/12/2026, 20h56–21h00 em São Paulo. Três abas em desktop e viewport de 390 × 844. V5 24 h e 48 h, hipóteses UTC e São Paulo, retrospectiva de 2026, indicadores, referências, XGBoost e alternativa, N/D, Ano-Novo, clima e calendário renderizaram. |
+| Exportações | Cinco CSVs conferidos. O CSV V5 de 48 h foi idêntico ao ensaio local do candidato. O controle de CSV do calendário estava habilitado e o arquivo não foi capturado no roteiro público. |
+| Ocorrências | Nenhuma exceção visível nos fluxos registrados. Um aviso administrativo da API de estado do widget de intervalo climático foi registrado sem impedir a renderização. |
+| Distribuição | Aceite do grupo registrado para a amostra versionada. Autorizações específicas para acervo integral V5, ZIP legado e metadados de proveniência seguem pendentes de comprovação. A fonte integral HTTPS segue desabilitada. |
+| Roteiro sem login, latência e memória do app paralelo | Pendente de verificação em sessão independente. |
 | SHA final, tag, URL definitiva e aceite | Pendente de promoção e nova homologação |
+
+## Correções para a próxima homologação
+
+- O servidor registra o SHA local completo e o estado dos arquivos rastreados na primeira execução por processo. A prova em produção depende de observar essa linha no checkout implantado. [Procedimento](DEPLOY_STREAMLIT.md#revisão-no-log-do-servidor)
+- A aba Sazonalidade oferece CSVs explícitos para cobertura, contagens horárias, registros raros, inventário e pendências. Os arquivos usam UTF-8 com BOM e valores anteriores à formatação visual. Cobertura, contagens e registros raros passam pelos filtros do perfil. O inventário acompanha a hipótese de horário. As pendências acompanham o pacote versionado.
+- Em telas de até 430 px, os intervalos de análise e de clima passam a ocupar uma linha inteira. O roteiro local verificou sete resoluções, de 360 × 800 a 2560 × 1440.
 
 ## Funcionalidades e limites
 
