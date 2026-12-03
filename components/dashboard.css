@@ -145,5 +145,9 @@ nav[aria-label="App pages"] :is(a, button):focus-visible {
     [data-testid="stMainBlockContainer"] h2 { font-size: 23px; }
     :is(.st-key-profile_grid, .st-key-performance_cards)
         [data-testid="stHorizontalBlock"] > [data-testid="stColumn"] { flex-basis: 100%; }
+    :is(.st-key-season_filters, .st-key-climate_filters)
+        [data-testid="stHorizontalBlock"] > [data-testid="stColumn"]:has([data-testid="stDateInput"]) {
+        flex-basis: 100%;
+    }
     [class*="st-key-monitor_kpi_"] { padding: 10px; }
 }

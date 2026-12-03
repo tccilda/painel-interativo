@@ -10,12 +10,14 @@ from services import model_versions
 from app_pages import desempenho, explorador, sazonalidade
 from components.sidebar import render_sidebar, select_data_mode
 from services.app_data import has_model_files, imported_config_path, load_app_context
+from services.runtime_revision import log_runtime_revision
 
 
 APP_NAME = "Monitor de Previsão"
 
 
 def main() -> None:
+    log_runtime_revision(Path(__file__))
     st.set_page_config(
         page_title=APP_NAME,
         page_icon=None,

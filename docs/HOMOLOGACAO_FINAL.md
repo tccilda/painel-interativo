@@ -58,6 +58,12 @@ Em 02/12/2026, a sessão administrativa do workspace `tccilda` confirmou que o a
 | Roteiro sem login, latência e memória do app paralelo | Pendente de verificação em sessão independente. |
 | SHA final, tag, URL definitiva e aceite | Pendente de promoção e nova homologação |
 
+## Correções para a próxima homologação
+
+- O servidor registra o SHA local completo e o estado dos arquivos rastreados na primeira execução por processo. A prova em produção depende de observar essa linha no checkout implantado. [Procedimento](DEPLOY_STREAMLIT.md#revisão-no-log-do-servidor)
+- A aba Sazonalidade oferece CSVs explícitos para cobertura, contagens horárias, registros raros, inventário e pendências. Os arquivos usam UTF-8 com BOM e valores anteriores à formatação visual. Cobertura, contagens e registros raros passam pelos filtros do perfil. O inventário acompanha a hipótese de horário. As pendências acompanham o pacote versionado.
+- Em telas de até 430 px, os intervalos de análise e de clima passam a ocupar uma linha inteira. O roteiro local verificou sete resoluções, de 360 × 800 a 2560 × 1440.
+
 ## Funcionalidades e limites
 
 As três abas cobrem previsões V5 de 24 h e 48 h, recortes das versões V1–V5, comparação com referências, sensibilidade ao carimbo, estudo de Ano-Novo, sazonalidade, clima, calendário e exportação. A amostra pública é seletiva. A consulta integral na nuvem é complementar e depende de autorização para distribuição. Alguns controles nativos do Streamlit seguem a configuração do navegador.

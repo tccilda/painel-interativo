@@ -15,7 +15,7 @@ from components.page_frame import CALENDAR_CONTEXT, DAY_LABELS, available_choice
 from components.scientific_results import (
     render_headline, render_new_year, render_time_sensitivity, render_version_examples, render_xgboost,
 )
-from components.tables import csv_bytes, data_table
+from components.tables import calendar_download, csv_bytes, data_table
 from services import model_versions as versions
 from services.analysis_service import largest_errors, temperature_at_issue
 from services.forecast_catalog import forecast_catalog
@@ -667,8 +667,16 @@ def render_seasonality(render_profiles):
         labels = {"evento_versao_id": "ID da versão do evento", "data_local": "Data local", "nome_evento": "Evento",
                   "esfera": "Esfera", "alcance": "Alcance", "conhecido_desde": "Conhecido desde",
                   "conhecido_ate": "Conhecido até", "fonte_url": "Fonte"}
-        events = pd.DataFrame(list(value.events.values()), columns=list(labels))
-        pending = value.pending.copy()
+        pending_labels = {
+            "data_local": "Data local", "nome_evento": "Evento", "tipo_proposto": "Tipo proposto",
+            "esfera_proposta": "Esfera proposta", "ato_ou_fonte": "Ato ou fonte", "fonte_url": "Fonte",
+            "alcance_horario_pendente": "Alcance horário pendente", "motivo_pendencia": "Motivo da pendência",
+            "conhecido_desde": "Conhecido desde", "acao": "Ação",
+        }
+        event_export = pd.DataFrame(list(value.events.values()), columns=list(labels))
+        pending_export = value.pending.loc[:, list(pending_labels)]
+        events = event_export.copy()
+        pending = pending_export.copy()
         for table in (events, pending):
             table["data_local"] = pd.to_datetime(table["data_local"], format="%Y-%m-%d").dt.strftime("%d/%m/%Y")
         for column in ("conhecido_desde", "conhecido_ate"):
@@ -682,8 +690,7 @@ def render_seasonality(render_profiles):
         })
         pending["acao"] = pending["acao"].str.replace("MANTER_EXCLUIDO", "Manter excluído", regex=False)
         data_table(events, height=300, labels=labels)
-        data_table(pending, height=220, labels={
-            **labels, "tipo_proposto": "Tipo proposto", "esfera_proposta": "Esfera proposta",
-            "ato_ou_fonte": "Ato ou fonte", "alcance_horario_pendente": "Alcance horário pendente",
-            "motivo_pendencia": "Motivo da pendência", "acao": "Ação",
-        })
+        calendar_download("Exportar inventário versionado", "calendario_inventario_versionado.csv",
+                          event_export.assign(cenario=scenario))
+        data_table(pending, height=220, labels=pending_labels)
+        calendar_download("Exportar pendências do calendário", "calendario_pendencias.csv", pending_export)

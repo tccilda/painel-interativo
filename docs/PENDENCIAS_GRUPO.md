@@ -8,7 +8,11 @@
 | Auditoria dos notebooks e modelos | Pendência | Responsáveis de 24 h e 48 h | Entregar notebooks exatos com hashes, módulos de apoio, ambiente, dados aprovados, comandos e logs. Executar a reprodução com os critérios abaixo. |
 | Pareamento independente V4 × V5 | Parcialmente comprovada | Responsáveis pelos modelos | Entregar `pares_v4_24h.csv.gz` e `pares_v4_48h.csv.gz` identificados no manifesto V5, com dicionário, janela e autorização. Conferir chaves, observados e perdas na junção. |
 | Auditoria independente do experimento XGBoost | Parcialmente comprovada | Responsáveis pelos modelos | Disponibilizar as previsões brutas e o protocolo executado. A entrega complementar já mostra seis configurações na validação e pares comuns da selecionada. |
-| Distribuição e metadados legados | Pendência | Grupo e detentores dos dados | Registrar a autorização por artefato, incluindo o ZIP que permanece alcançável no histórico e os caminhos de proveniência dos manifestos. Preservar hashes e originais em eventual derivação pública. |
+| Amostra pública versionada | Aceite do grupo registrado para demonstração e publicação amostral | Grupo e responsáveis pelos dados | Guardar o registro do escopo concedido. Documentar as permissões dos titulares aplicáveis a outros usos ou escopos. |
+| Acervo integral | Autorização específica e destino HTTPS pendentes | Grupo e titulares do acervo | Manter a fonte integral desabilitada até verificar redistribuição e segurança do destino. |
+| ZIP legado | Autorização específica pendente | Grupo e responsáveis pelo repositório | O ZIP continua alcançável no histórico. Avaliar a exposição com os titulares e registrar as medidas de contenção autorizadas pelo responsável. |
+| Metadados pessoais de proveniência | Autorização específica pendente | Grupo e titulares dos dados | Encaminhar caminhos pessoais já apontados nos manifestos públicos à pessoa responsável pela contenção. Preservar hashes e originais até decisão autorizada. |
+| Artefatos de treinamento | Autorização específica pendente | Autores e responsáveis pelo treinamento | Registrar separadamente permissões para compartilhar código, matrizes, pesos, logs e resultados. |
 | Homologação e publicação integral | Pendência | Administração do GitHub e Streamlit do grupo | Homologar o app paralelo com a amostra e guardar o registro de versão e URL. Completo depende de autorização de distribuição e destino HTTPS aprovado. |
 
 ## Pedido de evidências aos responsáveis pelo treinamento

@@ -34,6 +34,12 @@ A pessoa responsável pelo app deve confirmar permissão para implantar a branch
 6. Promova `dev` por PR com merge convencional após homologação do candidato, revisão do grupo e CI verde. Confirme o SHA de `main`, repita os testes essenciais e sincronize `dev` sem reescrever histórico. A aprovação técnica não encerra as pendências científicas descritas em [Pendências do grupo](PENDENCIAS_GRUPO.md). Antes de apresentar os resultados, o grupo deve aceitar a delimitação acadêmica e explicitar as pendências.
 7. Preserve a publicação ativa durante a homologação. Se houver troca de endereço, valide o acesso e o commit no novo app durante a janela acordada. Mantenha o endereço paralelo como alternativa e deixe a publicação anterior disponível até confirmar a substituição. A troca de branch ou repositório exige nova implantação. Crie um app separado para manter o anterior acessível durante a migração. [Mudança de coordenadas no Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/rename-your-app)
 
+### Revisão no log do servidor
+
+Em **Manage app → Download log**, procure a linha `monitor_revisao sha=<SHA completo> rastreados=limpo` depois da primeira sessão renderizada pelo processo. Confirme o SHA esperado no GitHub e registre o horário do log. O campo `rastreados` refere-se a alterações de arquivos rastreados. Um estado `modificado` ou `indeterminado` impede atestar um checkout limpo. Se o Git ou o checkout estiver indisponível na nuvem, a aplicação informa `sha=indeterminado`. [Logs do Community Cloud](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app#cloud-logs)
+
+Caso o ambiente não exponha o Git, uma alternativa para avaliação é comparar um SHA-256 calculado sobre os arquivos executáveis, dados e dependências efetivamente servidos com um inventário ordenado e atestado pela CI do candidato. Essa comparação comprova igualdade do conteúdo coberto com a referência da CI. Árvores idênticas podem pertencer a commits diferentes, então o SHA do checkout seguiria indeterminado.
+
 ### Registro de homologação
 
 | Campo | Registro |
