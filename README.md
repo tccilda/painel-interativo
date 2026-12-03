@@ -16,7 +16,11 @@ A [matriz de requisitos](docs/MATRIZ_REQUISITOS.md) relaciona o pedido aos dados
 
 ## Situação da publicação
 
-O checkout abre o catálogo regional com métricas e série auditada. O Explorador desta branch inclui 1.420 emissões reais da V5. A consulta integral V1/V5 usa as partições descritas no guia. O [guia de implantação](docs/DEPLOY_STREAMLIT.md) descreve os parâmetros e a verificação do acesso público.
+O PR #7 integrou o redesign e os ajustes de pré-release à `dev` no commit `b49e493`. A `main` permanece na versão estável `26bd008`. [Integração no GitHub](https://github.com/tccilda/painel-interativo/pull/7)
+
+O app paralelo usa `tccilda/painel-interativo`, branch `dev`, entrada `streamlit_app.py` e Python 3.13.18. As três abas renderizaram em sessão sem login, em desktop e em largura de celular. Foram conferidos cinco CSVs. A homologação final depende da identificação do SHA em execução, da confirmação do CSV do calendário e do aceite do grupo. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) · [Registro de homologação](docs/HOMOLOGACAO_FINAL.md)
+
+A amostra versionada tem 1.420 emissões reais V5, 51.120 passos, 22 meses e 88 partições. As previsões integrais V5 exigem acervo HTTPS autorizado e índice com SHA-256. O detalhe V1 depende também do ZIP legado autorizado. [Guia de implantação](docs/DEPLOY_STREAMLIT.md)
 
 ## Proveniência do pacote legado
 
