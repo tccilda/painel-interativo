@@ -16,11 +16,13 @@ A [matriz de requisitos](docs/MATRIZ_REQUISITOS.md) relaciona o pedido aos dados
 
 ## Situação da publicação
 
-O PR #7 integrou o redesign e os ajustes de pré-release à `dev` no commit `b49e493`. A `main` permanece na versão estável `26bd008`. [Integração no GitHub](https://github.com/tccilda/painel-interativo/pull/7)
+O painel oficial roda no Streamlit Community Cloud com Python 3.13, a partir de `tccilda/painel-interativo/main`. O PR #9 integrou a versão homologada com o histórico e os dados científicos preservados. [Abrir o painel oficial](https://monitor-de-previsao-tcc.streamlit.app/) · [PR de consolidação](https://github.com/tccilda/painel-interativo/pull/9) · [Releases](https://github.com/tccilda/painel-interativo/releases)
 
-O app paralelo usa `tccilda/painel-interativo`, branch `dev`, entrada `streamlit_app.py` e Python 3.13.18. As três abas renderizaram em sessão sem login, em desktop e em largura de celular. Foram conferidos cinco CSVs. A homologação final depende da identificação do SHA em execução, da confirmação do CSV do calendário e do aceite do grupo. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) · [Registro de homologação](docs/HOMOLOGACAO_FINAL.md)
+O app paralelo da `dev` segue disponível para homologação. A implantação anterior foi preservada em um subdomínio de contingência. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) · [App legado](https://monitor-de-previsao-legado.streamlit.app/) · [Registro de homologação](docs/HOMOLOGACAO_FINAL.md)
 
-A amostra versionada tem 1.420 emissões reais V5, 51.120 passos, 22 meses e 88 partições. As previsões integrais V5 exigem acervo HTTPS autorizado e índice com SHA-256. O detalhe V1 depende também do ZIP legado autorizado. [Guia de implantação](docs/DEPLOY_STREAMLIT.md)
+A amostra versionada tem 1.420 emissões reais V5, 51.120 passos, 22 meses e 88 partições. A fonte integral HTTPS permanece desabilitada na implantação oficial. As previsões integrais V5 exigem acervo HTTPS autorizado e índice com SHA-256. O detalhe V1 depende também do ZIP legado autorizado. [Guia de implantação](docs/DEPLOY_STREAMLIT.md)
+
+As séries de carga têm origem no ONS, sob Creative Commons Atribuição conforme o catálogo. O grupo selecionou a série regional Sudeste/Centro-Oeste, organizou os recortes horários e produziu as previsões e métricas retrospectivas. O contexto meteorológico usa as observações A621 e A601 do INMET, e o calendário classifica datas a partir dos atos indicados no inventário. [Curva de Carga Horária do ONS](https://dados.ons.org.br/dataset/curva-carga) · [Balanço de Energia do ONS](https://dados.ons.org.br/dataset/balanco-energia-subsistema) · [Dados históricos do INMET](https://portal.inmet.gov.br/dadoshistoricos)
 
 ## Proveniência do pacote legado
 

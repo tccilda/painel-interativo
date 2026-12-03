@@ -4,11 +4,11 @@
 
 | Dimensão | Estado verificado |
 | --- | --- |
-| Software | Em 02/12/2026, o PR #7 integrou a revisão corretiva e o redesign à `dev` por merge convencional em `b49e49369caa7f9e2961d06727844cb7d1265bc2`. A suíte pós-merge e a CI passaram. A `main` permanece em `26bd008`. [CI do SHA integrado](https://github.com/tccilda/painel-interativo/actions/runs/46838354270) |
-| Publicação | Em 02/12/2026, as três abas do app paralelo de `dev` renderizaram em sessão sem login. A confirmação do SHA servido, do CSV do calendário e o aceite do grupo estão pendentes. Na consulta anterior de 01/12/2026, o endereço principal apontava ao legado e a prévia visual a `feat/redesign-interface`. [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) · [App principal](https://monitor-de-previsao-tcc.streamlit.app/) · [Prévia visual](https://monitor-de-previsao-teste.streamlit.app/) |
+| Software | O PR #9 integrou a `dev` à `main` em `a43a4f069a0e6751df96ae2ce5a3f72e9e24cca3`, com merge convencional. A árvore aprovada permaneceu idêntica no merge, e a `dev` foi sincronizada por fast-forward. A CI do merge aprovou 542 testes em Windows e 542 em Ubuntu. [PR #9](https://github.com/tccilda/painel-interativo/pull/9) · [CI do merge](https://github.com/tccilda/painel-interativo/actions/runs/47052092578) |
+| Publicação | Em 03/12/2026, a implantação a partir da `main` com Python 3.13.18 abriu as três abas sem login antes da transferência do domínio. O app legado permanece disponível em endereço de contingência. A amostra V5 continua como fonte oficial, com o acervo integral HTTPS desabilitado. [App oficial](https://monitor-de-previsao-tcc.streamlit.app/) · [App paralelo](https://monitor-de-previsao-homologacao.streamlit.app/) · [Legado](https://monitor-de-previsao-legado.streamlit.app/) |
 | Metodologia | Proveniência regional e resultados exportados verificados no recorte indicado. Delimitação na monografia, hipótese oficial, posição e latência da carga e reprodução do treinamento dependem de evidência ou decisão do grupo. |
 
-A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da ponta do redesign em `a4278ee`. O candidato de referência é o commit integrado na `dev`. A promoção à `main`, a tag e a publicação definitiva dependem da revisão do candidato, da homologação na nuvem e da autorização do grupo.
+A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da ponta do redesign em `a4278ee`. O grupo confirmou a promoção e a publicação amostral em 03/12/2026. A tag identifica o commit estável publicado. [Releases do projeto](https://github.com/tccilda/painel-interativo/releases)
 
 ## Histórico
 
@@ -22,6 +22,8 @@ A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da p
 | Experimento complementar e narrativa científica | Commit `a7ff423` da `dev` |
 | Redesign | [PR #6](https://github.com/tccilda/painel-interativo/pull/6), fechado automaticamente como integrado. Seus commits foram preservados pelo merge de preparação `c2a5095` e pelo merge do PR #7. |
 | Integração de pré-release | [PR #7](https://github.com/tccilda/painel-interativo/pull/7), merge `b49e493` em `dev`, árvore `7e0a285286bd5543e9b8f7e74d84eef0dbc1545f`. |
+| Correções da homologação | [PR #8](https://github.com/tccilda/painel-interativo/pull/8), merge `710b83e` em `dev`, com cinco CSVs de calendário e intervalos de data legíveis em largura móvel. |
+| Promoção da versão estável | [PR #9](https://github.com/tccilda/painel-interativo/pull/9), merge `a43a4f0` em `main` e fast-forward da `dev`. |
 
 ## Verificação local de 27/11/2026
 
@@ -36,7 +38,7 @@ A revisão corretiva partiu da `main` em `26bd008`, da `dev` em `a7ff423` e da p
 
 No SHA `b49e49369caa7f9e2961d06727844cb7d1265bc2`, a suíte completa aprovou **530 testes em 144,03 s**. A suíte diagnóstica separada aprovou **15 testes em 15,50 s**. `pip check`, auditoria dos 218 arquivos do índice público e smoke HTTP das três rotas passaram. O GitHub Actions aprovou os jobs de Windows e Ubuntu para o SHA integrado. [Execução do CI](https://github.com/tccilda/painel-interativo/actions/runs/46838354270)
 
-## Homologação no Community Cloud
+## Histórico da homologação paralela no Community Cloud — 02/12/2026
 
 A documentação oficial trata organização, repositório, branch e entrada como coordenadas da implantação. A migração será por um app separado. Preserve o endereço em uso até o aceite da substituta. [Procedimento oficial para mudança de origem](https://docs.streamlit.io/deploy/streamlit-community-cloud/manage-your-app/rename-your-app)
 
